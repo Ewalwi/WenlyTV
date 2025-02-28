@@ -1,16 +1,8 @@
-fetch(window.location.href)
-  .then(response => {
-    if (response.ok) {
-      const currentUrl = window.location.href;
-      const newUrl = currentUrl.replace(/\/index\.html$/, '');
-      console.log(newUrl);
-    } else {
-      console.error('Erreur de chargement de l\'URL');
-    }
-  })
-  .catch(error => {
-    console.error('Erreur:', error);
-  });
+const currentUrl = window.location.href;
+const newUrl = currentUrl.replace(/\/menu\.html$/, '');
+
+history.replaceState(null, '', newUrl);
+console.log(newUrl);
 
 
 const audios = [
