@@ -1,3 +1,18 @@
+fetch(window.location.href)
+  .then(response => {
+    if (response.ok) {
+      const currentUrl = window.location.href;
+      const newUrl = currentUrl.replace(/\/index\.html$/, '');
+      console.log(newUrl);
+    } else {
+      console.error('Erreur de chargement de l\'URL');
+    }
+  })
+  .catch(error => {
+    console.error('Erreur:', error);
+  });
+
+
 const audios = [
   new Audio("../ressources/ShortRemix.mp3"),
   new Audio("../ressources/LongRemix.mp3")
