@@ -1,3 +1,9 @@
+const currentUrl = window.location.href;
+const newUrl = currentUrl.replace(/\/sitography\.html$/, '');
+
+history.replaceState(null, '', newUrl);
+console.log(newUrl);
+
 document.addEventListener('DOMContentLoaded', function() {
     links = [{
         "title": "BBC channel",
