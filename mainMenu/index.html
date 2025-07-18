@@ -884,7 +884,7 @@
                 <a href="#terms">Terms of Service</a>
                 <a href="#teachers">Teacher Portal</a>
             </div>
-            <p>&copy; 2024 Morereflix. All rights reserved. English learning platform for French students.</p>
+            <p>&copy; 2025 Morereflix. All rights reserved. By Ewalwi.</p>
         </div>
     </footer>
 
@@ -929,7 +929,7 @@ window.history.pushState({page: 2}, "Morereflix | Home", "/menu");
                 }, 200);
                 
                 // Show notification
-                showNotification(`Ouverture de "${this.querySelector('h4').textContent}"...`);
+                showNotification(`Opening "${this.querySelector('h4').textContent}"...`);
             });
         });
 
@@ -937,7 +937,7 @@ window.history.pushState({page: 2}, "Morereflix | Home", "/menu");
         document.querySelectorAll('.category-card').forEach(card => {
             card.addEventListener('click', function() {
                 const title = this.querySelector('.category-title').textContent;
-                showNotification(`Exploration de la catégorie "${title}"...`);
+                showNotification(`Exploring ${title}...`);
             });
         });
 
@@ -1025,7 +1025,7 @@ window.history.pushState({page: 2}, "Morereflix | Home", "/menu");
 
         // Welcome message
         setTimeout(() => {
-            showNotification('Bienvenue sur Morereflix ! 🎬');
+            showNotification(Welcome to Morereflix ! 🎬');
         }, 1000);
     </script>
 </body>
