@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../ressources/Morereflix_logo.png" type="image/x-icon">
     <title>Morereflix - Learn English Through Entertainment</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="intro-styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
     <!-- Navigation -->
     <nav class="navbar">
-        <a href="#" class="logo glow">Morereflix</a>
+        <a href="#"><img src="../ressources/Morereflix.png" class="logo glow" alt="logo"></a>
         <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
+            <li><a href="#hero">Home</a></li>
             <li><a href="#categories">Categories</a></li>
             <li><a href="#library">Library</a></li>
             <li><a href="#progress">My Progress</a></li>
@@ -20,11 +22,11 @@
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero">
+    <section class="hero" id="hero">
         <div class="hero-content">
             <h1 class="floating">Morereflix</h1>
             <p>Learn English through your favorite movies and TV shows</p>
-            <button class="cta-button" onclick="scrollToSection('categories')">Start Learning Now</button>
+            <a href="#categories" class="cta-button">Start Learning Now</a>
         </div>
     </section>
 
@@ -137,15 +139,6 @@
         </div>
     </section>
 
-    <!-- Quiz Container -->
-    <section class="content-section">
-        <div class="quiz-container" id="quizContainer" style="display: none;">
-            <div class="quiz-question" id="quizQuestion"></div>
-            <div class="quiz-options" id="quizOptions"></div>
-            <div class="quiz-score" id="quizScore"></div>
-        </div>
-    </section>
-
     <!-- Interactive Features -->
     <section class="interactive-section">
         <h2 class="section-title">Interactive Features</h2>
@@ -186,23 +179,27 @@
     <!-- Video Modal -->
     <div class="video-modal" id="videoModal">
         <div class="video-container">
-            <button class="close-modal" onclick="closeVideo()">&times;</button>
-            <div class="video-player" id="videoPlayer">
-                <div>▶️ Playing: <span id="currentTitle">Content Title</span></div>
-            </div>
-            <div class="subtitle-container">
-                <div class="subtitle-text" id="subtitleText">
-                    <span class="subtitle-word" onclick="translateWord(this)">Welcome</span>
-                    <span class="subtitle-word" onclick="translateWord(this)">to</span>
-                    <span class="subtitle-word" onclick="translateWord(this)">Morereflix</span>
+            <div class="intro-container" id="introContainer">
+                <div class="film-grain"></div>
+                <div class="background-animation"></div>
+                <div class="sound-wave">
+                    <div class="wave" style="animation-delay: 0s;"></div>
+                    <div class="wave" style="animation-delay: 0.3s;"></div>
+                    <div class="wave" style="animation-delay: 0.6s;"></div>
+                </div>
+                <div class="particles" id="particles"></div>
+                <div class="morereflix-logo">MOREREFLIX</div>
+                <div class="audio-bars">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
                 </div>
             </div>
-            <div class="video-controls">
-                <button class="control-btn" onclick="togglePlay()">⏸️ Pause</button>
-                <button class="control-btn" onclick="toggleSubtitles()">💬 Subtitles</button>
-                <button class="control-btn" onclick="takeQuiz()">🎯 Take Quiz</button>
-                <button class="control-btn" onclick="addToFavorites()">❤️ Favorite</button>
-            </div>
+            <div class="video-title"><span class="currentTitle">Loading...</span></div>
+            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <div class="video-player" id="videoPlayer"></div>
         </div>
     </div>
 
@@ -220,6 +217,10 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="./scripts/script.js"></script>
+    <script src="./scripts/videoplayer.js"></script>
+    <script src="./scripts/intro.js"></script>
+    <script src="./scripts/movieScrapper.js"></script>
+    <script src="./scripts/lib.js"></script>
 </body>
 </html>
