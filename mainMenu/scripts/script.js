@@ -134,4 +134,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Welcome message
     showNotification("Welcome to Morereflix ! 🎬");
+    history.replaceState({key: 'value'}, 'Morereflix - Learn English Through Entertainment', '/');
+
 });
