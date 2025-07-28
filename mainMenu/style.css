@@ -83,6 +83,63 @@ i {
     width: 100%;
 }
 
+/* Responsive Navbar */
+.burger {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    cursor: pointer;
+    z-index: 101;
+}
+
+.nav-mobile {
+    display: none;
+    flex-direction: column;
+    position: fixed;
+    top: 70px;
+    right: 0;
+    background: #111;
+    width: 70vw;
+    max-width: 320px;
+    height: calc(100vh - 70px);
+    z-index: 101;
+    box-shadow: -2px 0 20px #000a;
+    padding: 2rem 1rem;
+    transition: transform 0.3s;
+    transform: translateX(100%);
+}
+
+.nav-mobile.open {
+    display: flex;
+    transform: translateX(0);
+}
+
+.nav-mobile li {
+    margin-bottom: 2rem;
+}
+
+.nav-mobile a {
+    color: #fff;
+    font-size: 1.3rem;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.nav-mobile a:hover {
+    color: #e50914;
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+    }
+    .burger {
+        display: block;
+    }
+}
+
 /* Hero Section */
 .hero {
     height: 100vh;

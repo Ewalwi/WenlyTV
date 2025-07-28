@@ -1,220 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="../ressources/Morereflix_logo.png" type="image/x-icon">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      href="../ressources/Morereflix_logo.png"
+      type="image/x-icon"
+    />
     <title>Morereflix - Learn English Through Entertainment</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="intro-styles.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-</head>
-<body>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+      integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
     <!-- Navigation -->
     <nav class="navbar">
-        <a href="#"><img src="../ressources/Morereflix.png" class="logo glow" alt="logo"></a>
-        <ul class="nav-links">
-            <li><a href="#hero">Home</a></li>
-            <li><a href="#categories">Categories</a></li>
-            <li><a href="#library">Library</a></li>
-            <li><a href="#progress">My Progress</a></li>
-        </ul>
+      <a href="#"
+        ><img src="../ressources/Morereflix.png" class="logo glow" alt="logo"
+      /></a>
+      <ul class="nav-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#library">Library</a></li>
+        <li><a href="#progress">My Progress</a></li>
+      </ul>
+      <button class="burger" id="burgerBtn" aria-label="Menu">
+        <i class="fa fa-bars"></i>
+      </button>
     </nav>
+    <ul class="nav-mobile" id="navMobile">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#library">Library</a></li>
+      <li><a href="#progress">My Progress</a></li>
+    </ul>
 
     <!-- Hero Section -->
     <section class="hero" id="hero">
-        <div class="hero-content">
-            <h1 class="floating">Morereflix</h1>
-            <p>Learn English through your favorite movies and TV shows</p>
-            <a href="#categories" class="cta-button">Start Learning Now</a>
-        </div>
+      <div class="hero-content">
+        <h1 class="floating">Morereflix</h1>
+        <p>Learn English through your favorite movies and TV shows</p>
+        <a href="#categories" class="cta-button">Start Learning Now</a>
+      </div>
     </section>
 
     <!-- Progress Tracker -->
     <section class="content-section" id="progress">
-        <div class="progress-tracker">
-            <h2>Your Learning Progress</h2>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressBar"></div>
-            </div>
-            <p>Level: <span id="currentLevel">Beginner</span> | <span id="progressPercent">0</span>% Complete</p>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-number" id="hoursWatched">0</div>
-                    <div>Hours Watched</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="wordsLearned">0</div>
-                    <div>Words Learned</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="quizzesTaken">0</div>
-                    <div>Quizzes Completed</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="streakDays">0</div>
-                    <div>Day Streak</div>
-                </div>
-            </div>
+      <div class="progress-tracker">
+        <h2>Your Learning Progress</h2>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressBar"></div>
         </div>
+        <p>
+          Level: <span id="currentLevel">Beginner</span> |
+          <span id="progressPercent">0</span>% Complete
+        </p>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="hoursWatched">0</div>
+            <div>Hours Watched</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="wordsLearned">0</div>
+            <div>Words Learned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="quizzesTaken">0</div>
+            <div>Quizzes Completed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="streakDays">0</div>
+            <div>Day Streak</div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Search and Filter -->
     <section class="content-section">
-        <div class="search-section">
-            <input type="text" class="search-bar" placeholder="Search movies, shows, or topics..." id="searchInput">
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="beginner">Beginner</button>
-                <button class="filter-btn" data-filter="intermediate">Intermediate</button>
-                <button class="filter-btn" data-filter="advanced">Advanced</button>
-                <button class="filter-btn" data-filter="movies">Movies</button>
-                <button class="filter-btn" data-filter="series">TV Series</button>
-                <button class="filter-btn" data-filter="documentaries">Documentaries</button>
-            </div>
+      <div class="search-section">
+        <input
+          type="text"
+          class="search-bar"
+          placeholder="Search movies, shows, or topics..."
+          id="searchInput"
+        />
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="beginner">Beginner</button>
+          <button class="filter-btn" data-filter="intermediate">
+            Intermediate
+          </button>
+          <button class="filter-btn" data-filter="advanced">Advanced</button>
+          <button class="filter-btn" data-filter="movies">Movies</button>
+          <button class="filter-btn" data-filter="series">TV Series</button>
+          <button class="filter-btn" data-filter="documentaries">
+            Documentaries
+          </button>
         </div>
+      </div>
     </section>
 
     <!-- Categories Section -->
     <section class="content-section" id="categories">
-        <h2 class="section-title">Learning Categories</h2>
-        <div class="categories-grid">
-            <div class="category-card" onclick="selectCategory('movies')">
-                <div class="category-icon">🎬</div>
-                <h3 class="category-title">Movies with Subtitles</h3>
-                <p class="category-description">Watch popular movies with interactive French and English subtitles. Click on any word for instant translation.</p>
-            </div>
-            <div class="category-card" onclick="selectCategory('series')">
-                <div class="category-icon">📺</div>
-                <h3 class="category-title">TV Series</h3>
-                <p class="category-description">Discover series adapted to your level with integrated exercises and comprehension quizzes.</p>
-            </div>
-            <div class="category-card" onclick="selectCategory('music')">
-                <div class="category-icon">🎵</div>
-                <h3 class="category-title">Music Videos</h3>
-                <p class="category-description">Learn with your favorite songs through interactive lyrics and pronunciation exercises.</p>
-            </div>
-            <div class="category-card" onclick="selectCategory('documentaries')">
-                <div class="category-icon">📚</div>
-                <h3 class="category-title">Documentaries</h3>
-                <p class="category-description">Explore fascinating topics while improving your English with adapted documentaries.</p>
-            </div>
-            <div class="category-card" onclick="selectCategory('theatre')">
-                <div class="category-icon">🎭</div>
-                <h3 class="category-title">Theatre & Shows</h3>
-                <p class="category-description">Discover plays and performances to enrich your vocabulary and oral expression.</p>
-            </div>
-            <div class="category-card" onclick="selectCategory('interactive')">
-                <div class="category-icon">🎯</div>
-                <h3 class="category-title">Interactive Courses</h3>
-                <p class="category-description">Participate in online courses with native teachers and personalized exercises.</p>
-            </div>
+      <h2 class="section-title">Learning Categories</h2>
+      <div class="categories-grid">
+        <div class="category-card" onclick="selectCategory('movies')">
+          <div class="category-icon">🎬</div>
+          <h3 class="category-title">Movies with Subtitles</h3>
+          <p class="category-description">
+            Watch popular movies with interactive French and English subtitles.
+            Click on any word for instant translation.
+          </p>
         </div>
+        <div class="category-card" onclick="selectCategory('series')">
+          <div class="category-icon">📺</div>
+          <h3 class="category-title">TV Series</h3>
+          <p class="category-description">
+            Discover series adapted to your level with integrated exercises and
+            comprehension quizzes.
+          </p>
+        </div>
+        <div class="category-card" onclick="selectCategory('music')">
+          <div class="category-icon">🎵</div>
+          <h3 class="category-title">Music Videos</h3>
+          <p class="category-description">
+            Learn with your favorite songs through interactive lyrics and
+            pronunciation exercises.
+          </p>
+        </div>
+        <div class="category-card" onclick="selectCategory('documentaries')">
+          <div class="category-icon">📚</div>
+          <h3 class="category-title">Documentaries</h3>
+          <p class="category-description">
+            Explore fascinating topics while improving your English with adapted
+            documentaries.
+          </p>
+        </div>
+        <div class="category-card" onclick="selectCategory('theatre')">
+          <div class="category-icon">🎭</div>
+          <h3 class="category-title">Theatre & Shows</h3>
+          <p class="category-description">
+            Discover plays and performances to enrich your vocabulary and oral
+            expression.
+          </p>
+        </div>
+        <div class="category-card" onclick="selectCategory('interactive')">
+          <div class="category-icon">🎯</div>
+          <h3 class="category-title">Interactive Courses</h3>
+          <p class="category-description">
+            Participate in online courses with native teachers and personalized
+            exercises.
+          </p>
+        </div>
+      </div>
     </section>
 
     <!-- Content Library -->
     <section class="content-section" id="library">
-        <h2 class="section-title">Content Library</h2>
-        <div class="content-library">
-            <div class="content-row">
-                <h3>🔥 Trending This Week</h3>
-                <div class="content-grid" id="trendingContent">
-                    <!-- Content will be dynamically loaded -->
-                </div>
-            </div>
-            
-            <div class="content-row">
-                <h3>🎓 Perfect for Students</h3>
-                <div class="content-grid" id="studentContent">
-                    <!-- Content will be dynamically loaded -->
-                </div>
-            </div>
-            
-            <div class="content-row">
-                <h3>🌟 Teacher Recommended</h3>
-                <div class="content-grid" id="teacherContent">
-                    <!-- Content will be dynamically loaded -->
-                </div>
-            </div>
+      <h2 class="section-title">Content Library</h2>
+      <div class="content-library">
+        <div class="content-row">
+          <h3>🔥 Trending This Week</h3>
+          <div class="content-grid" id="trendingContent">
+            <!-- Content will be dynamically loaded -->
+          </div>
         </div>
+
+        <div class="content-row">
+          <h3>🎓 Perfect for Students</h3>
+          <div class="content-grid" id="studentContent">
+            <!-- Content will be dynamically loaded -->
+          </div>
+        </div>
+
+        <div class="content-row">
+          <h3>🌟 Teacher Recommended</h3>
+          <div class="content-grid" id="teacherContent">
+            <!-- Content will be dynamically loaded -->
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Interactive Features -->
     <section class="interactive-section">
-        <h2 class="section-title">Interactive Features</h2>
-        <div class="feature-grid">
-            <div class="feature-card" onclick="showFeature('subtitles')">
-                <div class="feature-icon">💭</div>
-                <h3>Smart Subtitles</h3>
-                <p>Click on any word to get instant translation and usage examples.</p>
-            </div>
-            <div class="feature-card" onclick="showFeature('quizzes')">
-                <div class="feature-icon">🎯</div>
-                <h3>Personalized Quizzes</h3>
-                <p>Test your comprehension with quizzes adapted to your level and viewed content.</p>
-            </div>
-            <div class="feature-card" onclick="showFeature('progress')">
-                <div class="feature-icon">📊</div>
-                <h3>Progress Tracking</h3>
-                <p>Visualize your progress and identify areas to improve with detailed statistics.</p>
-            </div>
-            <div class="feature-card" onclick="showFeature('pronunciation')">
-                <div class="feature-icon">🔊</div>
-                <h3>Pronunciation Practice</h3>
-                <p>Practice correct pronunciation with our voice recognition system.</p>
-            </div>
-            <div class="feature-card" onclick="showFeature('community')">
-                <div class="feature-icon">👥</div>
-                <h3>Learning Community</h3>
-                <p>Connect with other students, share discoveries and practice together.</p>
-            </div>
-            <div class="feature-card" onclick="showFeature('flashcards')">
-                <div class="feature-icon">⚡</div>
-                <h3>Quick Review Mode</h3>
-                <p>Review learned vocabulary with personalized flashcard sessions.</p>
-            </div>
+      <h2 class="section-title">Interactive Features</h2>
+      <div class="feature-grid">
+        <div class="feature-card" onclick="showFeature('subtitles')">
+          <div class="feature-icon">💭</div>
+          <h3>Smart Subtitles</h3>
+          <p>
+            Click on any word to get instant translation and usage examples.
+          </p>
         </div>
+        <div class="feature-card" onclick="showFeature('quizzes')">
+          <div class="feature-icon">🎯</div>
+          <h3>Personalized Quizzes</h3>
+          <p>
+            Test your comprehension with quizzes adapted to your level and
+            viewed content.
+          </p>
+        </div>
+        <div class="feature-card" onclick="showFeature('progress')">
+          <div class="feature-icon">📊</div>
+          <h3>Progress Tracking</h3>
+          <p>
+            Visualize your progress and identify areas to improve with detailed
+            statistics.
+          </p>
+        </div>
+        <div class="feature-card" onclick="showFeature('pronunciation')">
+          <div class="feature-icon">🔊</div>
+          <h3>Pronunciation Practice</h3>
+          <p>
+            Practice correct pronunciation with our voice recognition system.
+          </p>
+        </div>
+        <div class="feature-card" onclick="showFeature('community')">
+          <div class="feature-icon">👥</div>
+          <h3>Learning Community</h3>
+          <p>
+            Connect with other students, share discoveries and practice
+            together.
+          </p>
+        </div>
+        <div class="feature-card" onclick="showFeature('flashcards')">
+          <div class="feature-icon">⚡</div>
+          <h3>Quick Review Mode</h3>
+          <p>Review learned vocabulary with personalized flashcard sessions.</p>
+        </div>
+      </div>
     </section>
 
     <!-- Video Modal -->
     <div class="video-modal" id="videoModal">
-        <div class="video-container">
-            <div class="intro-container" id="introContainer">
-                <div class="film-grain"></div>
-                <div class="background-animation"></div>
-                <div class="sound-wave">
-                    <div class="wave" style="animation-delay: 0s;"></div>
-                    <div class="wave" style="animation-delay: 0.3s;"></div>
-                    <div class="wave" style="animation-delay: 0.6s;"></div>
-                </div>
-                <div class="particles" id="particles"></div>
-                <div class="morereflix-logo">MOREREFLIX</div>
-                <div class="audio-bars">
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                    <div class="bar"></div>
-                </div>
-            </div>
-            <div class="video-title"><span class="currentTitle">Loading...</span></div>
-            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
-            <div class="video-player" id="videoPlayer"></div>
+      <div class="video-container">
+        <div class="intro-container" id="introContainer">
+          <div class="film-grain"></div>
+          <div class="background-animation"></div>
+          <div class="sound-wave">
+            <div class="wave" style="animation-delay: 0s"></div>
+            <div class="wave" style="animation-delay: 0.3s"></div>
+            <div class="wave" style="animation-delay: 0.6s"></div>
+          </div>
+          <div class="particles" id="particles"></div>
+          <div class="morereflix-logo">MOREREFLIX</div>
+          <div class="audio-bars">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+          </div>
         </div>
+        <div class="video-title">
+          <span class="currentTitle">Loading...</span>
+        </div>
+        <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+        <div class="video-player" id="videoPlayer"></div>
+      </div>
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-links">
-                <a href="#help">Help</a>
-                <a href="#contact">Contact</a>
-                <a href="#privacy">Privacy</a>
-                <a href="#terms">Terms of Service</a>
-                <a href="#teachers">Teacher Portal</a>
-            </div>
-            <p>&copy; 2025 Morereflix. All rights reserved. By Ewalwi.</p>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a href="#help">Help</a>
+          <a href="#contact">Contact</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#terms">Terms of Service</a>
+          <a href="#teachers">Teacher Portal</a>
         </div>
+        <p>&copy; 2025 Morereflix. All rights reserved. By Ewalwi.</p>
+      </div>
     </footer>
 
     <script src="./scripts/script.js"></script>
@@ -222,5 +288,5 @@
     <script src="./scripts/intro.js"></script>
     <script src="./scripts/movieScrapper.js"></script>
     <script src="./scripts/lib.js"></script>
-</body>
+  </body>
 </html>
