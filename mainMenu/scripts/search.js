@@ -1,0 +1,121 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const api_key = "a52f6108185b562ee1c073ed022fba44";
+    const base_url = "https://api.themoviedb.org/3";
+    const searchInput = document.getElementById('search-input');
+    const container = document.getElementById('search-results-container');
+    const resultsTitle = document.getElementById('search-results-title');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    let currentFilter = 'all';
+
+    function search() {
+        const query = searchInput.value;
+        if (!query) {
+            container.innerHTML = '<p class="text-secondary" style="text-align: center; padding: 2rem;">Please enter a search term.</p>';
+            resultsTitle.textContent = "Search Results";
+            return;
+        };
+
+        resultsTitle.textContent = `Search Results for "${query}"`;
+        
+        let url = `${base_url}/search/multi?api_key=${api_key}&query=${query}`;
+        if (currentFilter !== 'all') {
+            url = `${base_url}/search/${currentFilter}?api_key=${api_key}&query=${query}`;
+        }
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                container.innerHTML = "";
+                if (data.results.length === 0) {
+                    container.innerHTML = '<p class="text-secondary" style="text-align: center; padding: 2rem;">No results found.</p>';
+                    return;
+                }
+                data.results.forEach(item => {
+                    // Filter out people from search results
+                    if (item.poster_path && item.media_type !== 'person') {
+                        const card = document.createElement("div");
+                        card.classList.add("movie-card");
+                        card.id = item.id;
+                        
+                        const itemType = item.media_type || currentFilter;
+                        card.dataset.type = itemType;
+
+                        let moreInfoBtnHTML = '';
+                        if (itemType === 'movie') {
+                            moreInfoBtnHTML = `<a href="movie-details.html?id=${item.id}" class="more-info-btn" data-id="${item.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>`;
+                        } else if (itemType === 'tv') {
+                            moreInfoBtnHTML = `<a href="tv-series-details.html?id=${item.id}" class="more-info-btn" data-id="${item.id}" data-type="tv"><i class="fas fa-info-circle"></i></a>`;
+                        }
+
+                        card.innerHTML = `
+                            <img src="https://image.tmdb.org/t/p/w500/${item.poster_path}" alt="${item.title || item.name}">
+                            <div class="movie-card-overlay">
+                                <h3>${item.title || item.name}</h3>
+                                <div class="movie-card-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span>${(item.vote_average || 0).toFixed(1)}</span>
+                                </div>
+                                <button class="play-btn" data-id="${item.id}" data-type="${itemType}" data-title="${item.title || item.name}"><i class="fas fa-play"></i></button>
+                                ${moreInfoBtnHTML}
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    }
+                });
+            })
+            .catch(error => console.error('Error fetching search results:', error));
+    }
+
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            search();
+        }
+    });
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            search();
+        });
+    });
+
+    window.addEventListener('scroll', () => {
+        const header = document.querySelector('.header');
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+
+    function handlePlayClick(e) {
+        const target = e.target.closest('.play-btn');
+        if (!target) return;
+
+        e.stopPropagation();
+
+        const itemId = target.dataset.id;
+        const itemType = target.dataset.type;
+        const itemTitle = target.dataset.title || '';
+
+        if (typeof window.openVideoModal === 'function') {
+            window.openVideoModal({
+                id: itemId,
+                type: itemType,
+                title: itemTitle
+            });
+        }
+    }
+
+    document.addEventListener('click', handlePlayClick);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('q');
+    if (query) {
+        searchInput.value = query;
+        search();
+    }
+});

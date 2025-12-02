@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="../ressources/Wenly TV_logo.png" type="image/x-icon" />
+    <title>Wenly TV - Search</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="intro.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <header class="header glass">
+        <a href="index.html" class="logo-container" style="text-decoration: none;">
+            <img src="../ressources/Wenly TV_logo.png" class="logo" alt="Wenly TV Logo" style="width: 32px; height: 32px;"/>
+            <span style="font-size: 1.75rem; font-weight: bold; color: var(--text-primary); margin-left: 0.75rem; ;">WENLY<span style="color: rgb(255, 35, 35);">TV</span></span>
+        </a>
+        <nav class="nav-primary">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="#" class="nav-item">Movies</a>
+            <a href="tv-shows.html" class="nav-item">Séries</a>
+            <a href="my-list.html" class="nav-item">My List</a>
+        </nav>
+        <div class="nav-secondary">
+            <a href="search.html" class="nav-item"><i class="fas fa-search"></i></a>
+            <a href="stats.html" class="nav-item"><i class="fas fa-chart-line"></i></a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Search Bar Section -->
+        <section class="search-section">
+            <div class="search-bar-full-width">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="search-input" placeholder="Rechercher des films...">
+                <button id="search-btn" class="hidden"></button> <!-- Hide search button as per Wenly TV -->
+            </div>
+        </section>
+
+        <section class="content-rows">
+            <div class="content-row">
+                <div class="search-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="movie">Movies</button>
+                    <button class="filter-btn" data-filter="tv">Séries</button>
+                </div>
+                <h2 class="row-title" id="search-results-title">Search Results</h2>
+                <div class="media-grid" id="search-results-container">
+                    <!-- Search results will be dynamically loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- More Info Modal -->
+    <div class="info-modal" id="infoModal">
+        <div class="info-modal-content">
+            <button class="close-modal-info">&times;</button>
+            <div id="modal-content-details"></div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="video-modal" id="videoModal">
+      <div class="video-modal-header">
+        <button class="close-modal"><i class="fas fa-arrow-left"></i> Retour</button>
+        <div class="video-modal-title-info">
+          <h1 class="video-title">Loading...</h1>
+          <p class="video-provider-info">Provider: Auto</p>
+        </div>
+        <button class="switch-provider-btn btn-secondary">Changer de provider</button>
+      </div>
+      <div class="video-container">
+        <div class="loading-spinner video-modal-spinner"></div>
+        <div class="video-player" id="videoPlayer"></div>
+      </div>
+      <!-- Provider Alert -->
+      <div class="provider-alert" id="providerAlert">
+        <div class="provider-alert-header">
+          <h4><i class="fas fa-exclamation-triangle"></i>Avertissement</h4>
+          <button class="provider-alert-close" id="providerAlertClose">&times;</button>
+        </div>
+        <p>Les lecteurs vidéo sont fournis par des sources externes et peuvent contenir des publicités (parfois pour adultes). Ne téléchargez rien et soyez prudent.</p>
+        <p><strong>Toute page qui s'ouvre est potentiellement une arnaque.</strong> La seule zone de sécurité est le site <strong>Wenly TV</strong>.</p>
+        <p>Il peut être nécessaire de fermer plusieurs publicités ou de cliquer plusieurs fois sur "Play" pour lancer la vidéo.</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Wenly TV. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Terms of Service</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Help Center</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./scripts/search.js"></script>
+</body>
+</html>

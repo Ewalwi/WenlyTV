@@ -1,113 +1,174 @@
-let isPlaying = false;
-let videoLoadTimeoutId = null;
+function showIntroAnimation(onComplete) {
+    const introContainer = document.createElement('div');
+    introContainer.className = 'intro-animation-container';
+    
+    introContainer.innerHTML = `
+        <div class="main-content">
+            <div class="logo-wrapper">
+                <div class="icon-container">
+                    <i class="fas fa-film film-icon"></i>
+                </div>
+            </div>
+            <div class="title-wrapper">
+                <h1 class="title">WENLY TV</h1>
+            </div>
+            <div class="loader-bar-wrapper">
+                <div class="loader-bar">
+                    <div class="loader-fill"></div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(introContainer);
+
+    const audio = new Audio('../ressources/jingleWenly.mp3');
+    audio.volume = 0.75;
+    audio.play().catch(e => console.log('Audio play failed:', e));
+
+    const logoWrapper = introContainer.querySelector('.logo-wrapper');
+    const titleWrapper = introContainer.querySelector('.title-wrapper');
+    const loaderWrapper = introContainer.querySelector('.loader-bar-wrapper');
+
+    // Staggered fade-in animation over 12 seconds
+    setTimeout(() => logoWrapper.classList.add('stage-1'), 500);       // Logo appears
+    setTimeout(() => titleWrapper.classList.add('stage-2'), 4000);     // Title appears
+    setTimeout(() => loaderWrapper.classList.add('stage-3'), 8000);     // Loader appears and starts filling
+
+    setTimeout(() => {
+        introContainer.style.transition = 'opacity 0.5s ease-out';
+        introContainer.style.opacity = 0;
+        setTimeout(() => {
+            document.body.removeChild(introContainer);
+            if (onComplete) onComplete();
+        }, 500);
+    }, 12000);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  const videoModal = document.getElementById("videoModal");
-  const videoContainer = videoModal.querySelector(".video-container");
-  const videoTitle = videoModal.querySelector(".video-title .currentTitle");
-  const closeBtn = videoModal.querySelector(".close-modal");
-  const videoPlayer = videoModal.querySelector(".video-player");
+    const videoModal = document.getElementById("videoModal");
+    if (!videoModal) return;
 
-  function showMorereflixIntro() {
-    // Supprime l'ancien introContainer s'il existe
-    const oldIntro = document.getElementById("introContainer");
-    if (oldIntro) oldIntro.remove();
+    const videoModalTitle = videoModal.querySelector(".video-modal-title-info .video-title");
+    const videoModalProviderInfo = videoModal.querySelector(".video-modal-title-info .video-provider-info");
+    const closeBtn = videoModal.querySelector(".close-modal");
+    const switchProviderBtn = videoModal.querySelector(".switch-provider-btn");
+    const loadingSpinner = videoModal.querySelector(".video-modal-spinner");
+    const videoPlayerContainer = videoModal.querySelector(".video-player");
+    const providerAlert = document.getElementById('providerAlert');
+    const providerAlertClose = document.getElementById('providerAlertClose');
 
-    // Crée un nouvel introContainer
-    const introHTML = `
-      <div class="intro-container" id="introContainer">
-        <div class="film-grain"></div>
-        <div class="background-animation"></div>
-        <div class="sound-wave">
-          <div class="wave" style="animation-delay: 0s;"></div>
-          <div class="wave" style="animation-delay: 0.3s;"></div>
-          <div class="wave" style="animation-delay: 0.6s;"></div>
-        </div>
-        <div class="particles" id="particles"></div>
-        <div class="morereflix-logo">MOREREFLIX</div>
-        <div class="audio-bars">
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-        </div>
-      </div>
-    `;
-    videoContainer.insertAdjacentHTML("afterbegin", introHTML);
+    let currentProviders = [];
+    let currentProviderIndex = 0;
+    let currentItem = {};
 
-    // Lance l'animation et le son
-    if (typeof startMorereflixIntro === "function") startMorereflixIntro();
+    function setVideoSource(itemId, itemType, season, episode) {
+        const provider = currentProviders[currentProviderIndex];
+        let url = provider.url;
 
-    // Supprime l'intro après 5s
-    setTimeout(() => {
-      const intro = document.getElementById("introContainer");
-      if (intro) intro.classList.add("fade-out");
-      setTimeout(() => {
-        if (intro) intro.remove();
-      }, 500);
-    }, 5000);
-  }
+        if (itemType === 'tv') {
+            url = url.replace('{id}', itemId).replace('{season}', season).replace('{episode}', episode);
+        } else {
+            url = url.replace('{id}', itemId);
+        }
+        
+        const iframe = document.createElement("iframe");
+        iframe.src = url;
+        iframe.className = "video-player custom-iframe";
+        iframe.frameBorder = "0";
+        iframe.allowFullscreen = true;
+        iframe.allow = "autoplay; encrypted-media";
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "none";
 
-  function openVideoModal({ src, title }) {
-    // Affiche l'intro à chaque ouverture
-    showMorereflixIntro();
+        videoPlayerContainer.innerHTML = "";
+        videoPlayerContainer.appendChild(iframe);
 
-    // Annule le timeout précédent si existant
-    if (videoLoadTimeoutId) {
-      clearTimeout(videoLoadTimeoutId);
-      videoLoadTimeoutId = null;
+        iframe.onload = () => {
+            loadingSpinner.style.display = "none";
+        };
+        iframe.onerror = () => {
+            console.error("Video provider failed to load:", iframe.src);
+            loadingSpinner.style.display = "none";
+        };
     }
 
-    // Charge la vidéo après l'intro (5s)
-    videoLoadTimeoutId = setTimeout(() => {
-      videoPlayer.innerHTML = `
-        <iframe 
-          src="${src}" 
-          class="video-player custom-iframe" 
-          frameborder="0" 
-          allowfullscreen
-          allow="autoplay; encrypted-media"
-          style="width:100%;height:100%;border:none;"
-        ></iframe>
-      `;
-      videoTitle.textContent = title;
-      videoPlayer.currentTime = 0;
-      updateProgress();
-      updateVolumeBar(videoPlayer.volume);
-      updatePlayPauseIcon();
-      videoPlayer.play();
-      isPlaying = true;
-      videoLoadTimeoutId = null;
-    }, 5000);
-  }
-
-  document.addEventListener("click", (e) => {
-    const card = e.target.closest(".movie-card");
-    if (card) {
-      videoModal.style.display = "flex";
-      openVideoModal({
-        src: `https://vidsrc.icu/embed/movie/${card.id}`,
-        title: card.querySelector("h3")?.textContent || "Unloaded Video",
-      });
+    if (providerAlertClose) {
+        providerAlertClose.addEventListener('click', () => {
+            if(providerAlert) providerAlert.classList.remove('show');
+        });
     }
-  });
 
-  // Fermer le modal
-  closeBtn.addEventListener("click", () => {
-    videoModal.style.display = "none";
-    isPlaying = false;
-    videoPlayer.innerHTML = "";
-    if (videoLoadTimeoutId) {
-      clearTimeout(videoLoadTimeoutId);
-      videoLoadTimeoutId = null;
-    }
-  });
+    window.openVideoModal = function({ id, type, title, season = 1, episode = 1 }) {
+        showIntroAnimation(() => {
+            // Add to watch history
+            try {
+                const watchHistory = JSON.parse(localStorage.getItem('wenlyWatchHistory') || '[]');
+                const watchRecord = { id, type, title, watchedAt: new Date().toISOString() };
+                watchHistory.push(watchRecord);
+                localStorage.setItem('wenlyWatchHistory', JSON.stringify(watchHistory));
+            } catch (e) {
+                console.error("Failed to save watch history:", e);
+            }
 
-  // Fermer le modal avec Échap
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && videoModal.classList.contains("active")) {
-      closeBtn.click();
+            currentItem = { id, type, season, episode };
+            currentProviderIndex = 0;
+            
+            if (type === 'tv') {
+                currentProviders = [
+                    { name: 'VidSrc.to', url: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}` },
+                    { name: 'VidSrc.cc', url: `https://v2.vidsrc.cc/embed/${id}/${season}-${episode}` },
+                    { name: 'SuperEmbed', url: `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${season}&e=${episode}` },
+                    { name: 'ShowBox', url: `https://showbox.lat/embed/tv/${id}/${season}/${episode}` }
+                ];
+            } else { // movie
+                currentProviders = [
+                    { name: 'VidSrc.to', url: `https://vidsrc.to/embed/movie/${id}` },
+                    { name: 'VidSrc.cc', url: `https://v2.vidsrc.cc/embed/${id}` },
+                    { name: 'SuperEmbed', url: `https://multiembed.mov/?video_id=${id}&tmdb=1` },
+                    { name: 'ShowBox', url: `https://showbox.lat/embed/movie/${id}` }
+                ];
+            }
+
+            videoModalTitle.textContent = title;
+            videoModalProviderInfo.textContent = `Provider: ${currentProviders[0].name}`;
+            loadingSpinner.style.display = "block";
+            videoPlayerContainer.innerHTML = "";
+            
+            setVideoSource(id, type, season, episode);
+
+            videoModal.classList.add("active");
+
+            if (!sessionStorage.getItem('providerAlertDismissed')) {
+                setTimeout(() => {
+                    if(providerAlert) providerAlert.classList.add('show');
+                    sessionStorage.setItem('providerAlertDismissed', 'true');
+                }, 1000);
+            }
+        });
     }
-  });
+
+    function closeVideoModal() {
+        videoModal.classList.remove("active");
+        videoPlayerContainer.innerHTML = "";
+    }
+
+    function switchProvider() {
+        currentProviderIndex = (currentProviderIndex + 1) % currentProviders.length;
+        const provider = currentProviders[currentProviderIndex];
+
+        videoModalProviderInfo.textContent = `Provider: ${provider.name}`;
+        loadingSpinner.style.display = "block";
+        
+        setVideoSource(currentItem.id, currentItem.type, currentItem.season, currentItem.episode);
+    }
+
+    closeBtn.addEventListener("click", closeVideoModal);
+    switchProviderBtn.addEventListener("click", switchProvider);
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && videoModal.classList.contains("active")) {
+            closeVideoModal();
+        }
+    });
 });

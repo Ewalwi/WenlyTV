@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../ressources/Wenly TV_logo.png" type="image/x-icon" />
+    <title>Wenly TV - Movie Details</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="movie-details.css">
+    <link rel="stylesheet" href="intro.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <div id="movie-details-page">
+        <!-- Background will be set by JS -->
+        <div id="background-container" class="fixed inset-0 bg-cover bg-center">
+            <div class="absolute inset-0 bg-gradient-to-b"></div>
+        </div>
+
+        <div class="relative z-10">
+            <!-- Navigation -->
+            <nav class="container mx-auto px-6 md:px-12 py-6">
+                <button id="back-button" class="btn-ghost">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour
+                </button>
+            </nav>
+
+            <!-- Movie Info -->
+            <div id="movie-details-content" class="container mx-auto px-6 md:px-12 py-12" style="display: none;">
+                <div class="flex flex-col md:flex-row gap-12 fade-in">
+                    <!-- Poster -->
+                    <div class="flex-shrink-0">
+                        <img id="movie-poster" src="" alt="Movie Poster" class="w-full md:w-80 rounded-xl shadow-2xl">
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-1 space-y-6">
+                        <div>
+                            <h1 id="movie-title" class="text-5xl md:text-6xl font-bold text-white mb-4"></h1>
+                            <p id="movie-tagline" class="text-xl text-gold italic"></p>
+                        </div>
+
+                        <!-- Meta Info -->
+                        <div class="flex flex-wrap gap-6 text-secondary">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-star text-gold"></i>
+                                <span id="movie-rating" class="text-white font-semibold text-lg"></span>
+                                <span id="movie-vote-count" class="text-sm"></span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-calendar"></i>
+                                <span id="movie-release-year"></span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock"></i>
+                                <span id="movie-runtime"></span>
+                            </div>
+                        </div>
+
+                        <!-- Genres -->
+                        <div id="movie-genres" class="flex flex-wrap gap-2"></div>
+
+                        <!-- Overview -->
+                        <div>
+                            <h2 class="text-2xl font-bold mb-3 text-white">Synopsis</h2>
+                            <p id="movie-overview" class="text-lg text-secondary leading-relaxed"></p>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex flex-wrap gap-4 pt-4">
+                            <button id="watch-now-button" class="btn btn-primary">
+                                <i class="fas fa-play"></i>
+                                Regarder Maintenant
+                            </button>
+                            <button id="favorite-button" class="btn btn-secondary">
+                                <i id="favorite-icon" class="far fa-heart"></i>
+                                <span id="favorite-text">Ajouter aux favoris</span>
+                            </button>
+                        </div>
+
+                        <!-- Cast -->
+                        <div id="cast-section" class="pt-8" style="display: none;">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <i class="fas fa-users text-red"></i>
+                                <h2 class="text-2xl font-bold text-white">Casting Principal</h2>
+                            </div>
+                            <div id="cast-scroller" class="flex overflow-x-auto space-x-4 pb-4"></div>
+                        </div>
+
+                        <!-- Similar Movies -->
+                        <div id="similar-section" class="pt-8" style="display: none;">
+                            <h2 class="text-2xl font-bold mb-4 text-white">Films Similaires</h2>
+                            <div id="similar-scroller" class="flex overflow-x-auto space-x-4 pb-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading-spinner" class="min-h-screen flex items-center justify-center">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Video Modal -->
+    <div class="video-modal" id="videoModal">
+      <div class="video-modal-header">
+        <button class="close-modal"><i class="fas fa-arrow-left"></i> Retour</button>
+        <div class="video-modal-title-info">
+          <h1 class="video-title">Loading...</h1>
+          <p class="video-provider-info">Provider: Auto</p>
+        </div>
+        <button class="switch-provider-btn btn-secondary">Changer de provider</button>
+      </div>
+      <div class="video-container">
+        <div class="loading-spinner video-modal-spinner"></div>
+        <div class="video-player" id="videoPlayer"></div>
+      </div>
+      <!-- Provider Alert -->
+      <div class="provider-alert" id="providerAlert">
+        <div class="provider-alert-header">
+          <h4><i class="fas fa-exclamation-triangle"></i>Avertissement</h4>
+          <button class="provider-alert-close" id="providerAlertClose">&times;</button>
+        </div>
+        <p>Les lecteurs vidéo sont fournis par des sources externes et peuvent contenir des publicités (parfois pour adultes). Ne téléchargez rien et soyez prudent.</p>
+        <p><strong>Toute page qui s'ouvre est potentiellement une arnaque.</strong> La seule zone de sécurité est le site <strong>Wenly TV</strong>.</p>
+        <p>Il peut être nécessaire de fermer plusieurs publicités ou de cliquer plusieurs fois sur "Play" pour lancer la vidéo.</p>
+      </div>
+    </div>
+
+    <script src="./scripts/videoplayer.js"></script>
+    <script src="./scripts/movie-details.js"></script>
+</body>
+</html>

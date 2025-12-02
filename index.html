@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="10; URL='mainMenu/index.html'">
-    <link rel="icon" href="ressources/Morereflix_logo.png" type="image/x-icon">
+    
+    <link rel="icon" href="ressources/Wenly TV_logo.png" type="image/x-icon">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,21 +13,19 @@
     <div class="container">
         <div class="logo-container">
             <div class="netflix-logo">
-                <span class="letter">M</span>
-                <span class="letter">o</span>
-                <span class="letter">r</span>
+                <span class="letter">W</span>
                 <span class="letter">e</span>
-                <span class="letter">r</span>
-                <span class="letter">e</span>
-                <span class="letter">f</span>
+                <span class="letter">n</span>
                 <span class="letter">l</span>
-                <span class="letter">i</span>
-                <span class="letter">x</span>
+                <span class="letter">y</span>
+                <span class="letter"> </span>
+                <span class="letter">T</span>
+                <span class="letter">V</span>
             </div>
-            <div class="scan-line"></div>
+            <!-- Removed scan-line as it's not in WenlyByEmergent's intro -->
         </div>
         
-        <h5 class="subtitle">Private plateform, access granted by Mr Morere</h5>
+        <h5 class="subtitle">Your free streaming platform.</h5>
 
         <div class="progress-bar">
             <div class="progress-fill"></div>
@@ -54,53 +52,53 @@
         // Effet de typing sur le sous-titre
         function typeWriter() {
             const subtitle = document.querySelector('.subtitle');
-            const originalText = subtitle.textContent;
+            const originalText = "VOTRE EXPÉRIENCE CINÉMA"; // Use Wenly TV's subtitle
             subtitle.textContent = '';
             
-            setTimeout(() => {
-                let i = 0;
-                const timer = setInterval(() => {
-                    if (i < originalText.length) {
-                        subtitle.textContent += originalText.charAt(i);
-                        i++;
-                    } else {
-                        clearInterval(timer);
-                    }
-                }, 100);
-            }, 2000);
+            let i = 0;
+            const timer = setInterval(() => {
+                if (i < originalText.length) {
+                    subtitle.textContent += originalText.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(timer);
+                }
+            }, 100);
         }
 
-        // Ajout d'effets sonores simulés (vibration sur mobile)
-        function addHapticFeedback() {
-            const letters = document.querySelectorAll('.letter');
-            letters.forEach((letter, index) => {
-                setTimeout(() => {
-                    if (navigator.vibrate) {
-                        navigator.vibrate(50);
-                    }
-                }, index * 100);
-            });
+        function playIntroAudio() {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSyAze3fkD4IFmCz6OibUBYHTZ/v5rJjHgU2jdXtyH0qBSZ+zdDdkUgOC1Kl4e2oVREHQJ/d6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtwHsqByd7ys7ZkUkNC1Kl4e2oVREHQJ7c6rhjHgU0jNbtw==');
+            audio.volume = 0.3;
+            audio.play().catch(e => console.log('Audio play failed:', e));
         }
 
         // Initialisation
         document.addEventListener('DOMContentLoaded', () => {
-            createParticles();
-            typeWriter();
-            setTimeout(addHapticFeedback, 500);
+            playIntroAudio();
+            createParticles(); // Keep particles for background visual
+            
+            // Simulating Wenly TV's intro animation stages
+            setTimeout(() => {
+                // Stage 1: Logo appears (handled by CSS animation-delay)
+            }, 500); 
+            setTimeout(() => {
+                // Stage 2: Logo animation (handled by CSS animation-delay)
+                typeWriter(); // Subtitle starts typing
+            }, 1500); 
+            setTimeout(() => {
+                // Stage 3: Subtitle animation (handled by CSS animation-delay)
+            }, 2500);
+            setTimeout(() => {
+                // Stage 4: Loading bar appears (handled by CSS animation-delay)
+            }, 3500);
+
+            // Redirect after the full animation
+            setTimeout(() => {
+                window.location.href = 'mainMenu/index.html';
+            }, 4500); // 4.5 seconds to match Wenly TV's onComplete
         });
 
-        // Effet de parallaxe au mouvement de la souris
-        document.addEventListener('mousemove', (e) => {
-            const letters = document.querySelectorAll('.letter');
-            const x = e.clientX / window.innerWidth;
-            const y = e.clientY / window.innerHeight;
-            
-            letters.forEach((letter, index) => {
-                const moveX = (x - 0.5) * 10;
-                const moveY = (y - 0.5) * 10;
-                letter.style.transform += ` translate(${moveX}px, ${moveY}px)`;
-            });
-        });
+        // Removed mouse parallax effect as it's not in Wenly TV's intro
     </script>
 </body>
 </html>

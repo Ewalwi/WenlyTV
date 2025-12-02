@@ -1,0 +1,88 @@
+/* morereflix/mainMenu/intro.css - Minimalist Version */
+
+.intro-animation-container {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background-color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.intro-animation-container .main-content {
+    text-align: center;
+}
+
+.intro-animation-container .logo-wrapper {
+    transition: opacity 1.5s ease-in-out;
+    opacity: 0;
+}
+
+.intro-animation-container .logo-wrapper.stage-1 {
+    opacity: 1;
+}
+
+.intro-animation-container .icon-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.intro-animation-container .film-icon {
+    font-size: 8rem;
+    color: var(--cinema-red);
+}
+
+.intro-animation-container .title-wrapper {
+    transition: opacity 1.5s ease-in-out;
+    opacity: 0;
+}
+
+.intro-animation-container .title-wrapper.stage-2 {
+    opacity: 1;
+}
+
+.intro-animation-container .title {
+    font-size: 6rem;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 1rem;
+    font-family: 'Bebas Neue', cursive;
+    letter-spacing: 0.1em;
+}
+
+.intro-animation-container .loader-bar-wrapper {
+    margin-top: 3rem;
+    width: 16rem;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+.intro-animation-container .loader-bar-wrapper.stage-3 {
+    opacity: 1;
+}
+
+.intro-animation-container .loader-bar {
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.intro-animation-container .loader-fill {
+    height: 100%;
+    background-color: var(--cinema-red);
+    border-radius: 9999px;
+    width: 0%;
+    animation: intro-loadBar 4s ease-out forwards;
+    animation-delay: 8s; /* Start loading bar animation later */
+}
+
+@keyframes intro-loadBar {
+    from { width: 0%; }
+    to { width: 100%; }
+}

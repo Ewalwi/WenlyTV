@@ -1,139 +1,171 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Smooth scrolling for navigation links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
+    const api_key = "a52f6108185b562ee1c073ed022fba44";
+    const base_url = "https://api.themoviedb.org/3";
+
+    const endpoints = {
+        trending: `${base_url}/trending/movie/week?api_key=${api_key}`,
+        newReleases: `${base_url}/movie/now_playing?api_key=${api_key}`,
+        scifi: `${base_url}/discover/movie?api_key=${api_key}&with_genres=878`
+    };
+
+    const selectors = {
+        trending: '.content-row:nth-child(1) .media-scroller',
+        newReleases: '.content-row:nth-child(2) .media-scroller',
+        scifi: '.content-row:nth-child(3) .media-scroller'
+    };
+
+    let myList = JSON.parse(localStorage.getItem('myList')) || [];
+    let currentHeroMovie = null;
+
+    function fetchAndPopulate(endpoint, selector) {
+        fetch(endpoint)
+            .then(response => response.json())
+            .then(data => {
+                const movies = data.results;
+                const container = document.querySelector(selector);
+                container.innerHTML = "";
+
+                movies.forEach((movie, index) => {
+                    if (index === 0 && selector === selectors.trending) {
+                        updateHero(movie);
+                    }
+
+                    const movieCard = document.createElement("div");
+                    movieCard.classList.add("movie-card");
+                    movieCard.id = movie.id;
+
+                    const isAdded = myList.includes(movie.id);
+                    const iconClass = isAdded ? 'fa-check' : 'fa-plus';
+
+                    movieCard.innerHTML = `
+                        <img src="https://image.tmdb.org/t/p/w500/${movie.poster_path}" alt="${movie.title}">
+                        <div class="movie-card-overlay">
+                            <h3>${movie.title}</h3>
+                            <div class="movie-card-rating">
+                                <i class="fas fa-star"></i>
+                                <span>${movie.vote_average.toFixed(1)}</span>
+                            </div>
+                            <button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>
+                            <button class="add-to-list-btn" data-id="${movie.id}"><i class="fas ${iconClass}"></i></button>
+                            <a href="movie-details.html?id=${movie.id}" class="more-info-btn" data-id="${movie.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>
+                        </div>
+                    `;
+                    container.appendChild(movieCard);
                 });
-            }
-        });
-    });
+            })
+            .catch(error => console.error(`Error fetching ${selector}:`, error));
+    }
 
-    // Navbar scroll effect
-    window.addEventListener('scroll', function() {
-        const navbar = document.querySelector('.navbar');
-        if (window.scrollY > 50) {
-            navbar.style.background = 'rgba(0, 0, 0, 0.98)';
-            navbar.style.boxShadow = '0 2px 20px rgba(229, 9, 20, 0.3)';
+    function updateHero(movie) {
+        currentHeroMovie = movie;
+        const hero = document.querySelector('.hero');
+        const heroBackground = hero.querySelector('.hero-background');
+        const heroTitle = hero.querySelector('.hero-title');
+        const heroDescription = hero.querySelector('.hero-description');
+        const heroWenlyTitle = hero.querySelector('.hero-wenly-title');
+        const heroFilmIcon = hero.querySelector('.hero-film-icon');
+        const heroRatingSpan = hero.querySelector('.hero-rating span');
+        const heroReleaseYear = hero.querySelector('.hero-release-year');
+        const playBtn = hero.querySelector('.btn-primary');
+        const moreInfoBtn = hero.querySelector('.btn-secondary');
+
+        heroBackground.style.backgroundImage = `url(https://image.tmdb.org/t/p/original/${movie.backdrop_path})`;
+        heroTitle.textContent = movie.title;
+        heroDescription.textContent = movie.overview;
+
+        // Set Wenly TV logo and title, if they exist
+        if (heroWenlyTitle) heroWenlyTitle.textContent = "WENLY TV";
+        if (heroFilmIcon) heroFilmIcon.style.display = 'inline-block'; // Or apply relevant class
+
+        // Set rating and release year
+        if (heroRatingSpan) heroRatingSpan.textContent = movie.vote_average.toFixed(1);
+        if (heroReleaseYear) heroReleaseYear.textContent = new Date(movie.release_date).getFullYear();
+
+
+        playBtn.dataset.id = movie.id;
+        playBtn.dataset.type = "movie";
+        playBtn.dataset.title = movie.title;
+
+        moreInfoBtn.dataset.id = movie.id;
+        moreInfoBtn.dataset.type = "movie";
+    }
+
+    function handleMyListClick(e) {
+        const target = e.target.closest('.add-to-list-btn');
+        if (!target) return;
+
+        const movieId = parseInt(target.dataset.id);
+        const icon = target.querySelector('i');
+
+        if (myList.includes(movieId)) {
+            myList = myList.filter(id => id !== movieId);
+            icon.classList.remove('fa-check');
+            icon.classList.add('fa-plus');
         } else {
-            navbar.style.background = 'rgba(0, 0, 0, 0.95)';
-            navbar.style.boxShadow = 'none';
+            myList.push(movieId);
+            icon.classList.remove('fa-plus');
+            icon.classList.add('fa-check');
         }
-    });
 
-    // Interactive content items
-    document.querySelectorAll('.content-item').forEach(item => {
-        item.addEventListener('click', function() {
-            // Simulate opening content
-            this.style.transform = 'scale(1.1)';
-            this.style.background = 'linear-gradient(135deg, #e50914, #ff4757)';
-            
-            setTimeout(() => {
-                this.style.transform = 'scale(1.05)';
-                this.style.background = 'linear-gradient(135deg, #333, #444)';
-            }, 200);
-            
-            // Show notification
-            showNotification(`Opening "${this.querySelector('h4').textContent}"...`);
-        });
-    });
-
-    // Category cards interaction
-    document.querySelectorAll('.category-card').forEach(card => {
-        card.addEventListener('click', function() {
-            const title = this.querySelector('.category-title').textContent;
-            showNotification(`Exploring ${title}...`);
-        });
-    });
-
-    // Notification system
-    function showNotification(message) {
-        const notification = document.createElement('div');
-        notification.style.position = 'fixed';
-        notification.style.top = '10px';
-        notification.style.right = '20px';
-        notification.style.background = 'linear-gradient(45deg, #e50914, #ff4757)';
-        notification.style.color = 'white';
-        notification.style.padding = '1rem 2rem';
-        notification.style.borderRadius = '10px';
-        notification.style.zIndex = '10000';
-        notification.style.animation = 'slideIn 0.3s ease-out';
-        notification.style.boxShadow = '0 10px 30px rgba(229, 9, 20, 0.3)';
-        notification.textContent = message;
-        
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease-in forwards';
-            setTimeout(() => {
-                document.body.removeChild(notification);
-            }, 300);
-        }, 3000);
+        localStorage.setItem('myList', JSON.stringify(myList));
     }
 
-    // Add dynamic styles for animations
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOut {
-            from { transform: translateX(0); opacity: 1; }
-            to { transform: translateX(100%); opacity: 0; }
-        }
-    `;
-    document.head.appendChild(style);
+    function handleMoreInfoClick(e) {
+        // This now only handles the hero button
+        const target = e.target.closest('.btn-more-info');
+        if (!target) return;
 
-    // Dynamic background particles effect
-    function createParticle() {
-        for (let i = 0; i < 5; i++) {
-            const particle = document.createElement('div');
-            particle.style.cssText = `
-                position: fixed;
-                width: 2px;
-                height: 2px;
-                background: rgba(229, 9, 20, 0.45);
-                border-radius: 50%;
-                pointer-events: none;
-                z-index: 1;
-                animation: float 10s linear infinite;
-            `;
-            
-            particle.style.left = Math.random() * 100 + 'vw';
-            particle.style.top = '100vh';
-            
-            document.body.appendChild(particle);
-        }
+        const itemId = target.dataset.id;
+        const itemType = target.dataset.type || 'movie';
         
-        setTimeout(() => {
-            if (document.body.contains(particle)) {
-                document.body.removeChild(particle);
+        if (itemType === 'movie') {
+            window.location.href = `movie-details.html?id=${itemId}`;
+        }
+        // For other types like 'tv', you might want to handle it differently in the future.
+    }
+    
+    function handlePlayClick(e) {
+        const target = e.target.closest('.btn-play, .play-btn');
+        if (!target) return;
+        
+        e.stopPropagation();
+        
+        const itemId = target.dataset.id;
+        const itemType = target.dataset.type || 'movie';
+        const itemTitle = target.dataset.title || '';
+
+        if (typeof window.openVideoModal === 'function') {
+            window.openVideoModal({
+                id: itemId,
+                type: itemType,
+                title: itemTitle
+            });
+        }
+    }
+    
+    document.addEventListener('click', handlePlayClick);
+    document.addEventListener('click', handleMyListClick);
+    document.addEventListener('click', handleMoreInfoClick);
+
+    window.addEventListener('scroll', () => {
+        const header = document.querySelector('.header');
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+
+    fetchAndPopulate(endpoints.trending, selectors.trending);
+    fetchAndPopulate(endpoints.newReleases, selectors.newReleases);
+    fetchAndPopulate(endpoints.scifi, selectors.scifi);
+
+    const homeSearchInput = document.getElementById('home-search-input');
+    if (homeSearchInput) {
+        homeSearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && homeSearchInput.value.trim() !== '') {
+                window.location.href = `search.html?q=${encodeURIComponent(homeSearchInput.value.trim())}`;
             }
-        }, 10000);
+        });
     }
-
-    // Create particles periodically
-    setInterval(createParticle, 2000);
-
-    // Add floating animation to particles
-    const particleStyle = document.createElement('style');
-    particleStyle.textContent = `
-        @keyframes float {
-            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
-        }
-    `;
-    document.head.appendChild(particleStyle);
-
-    // Welcome message
-    showNotification("Welcome to Morereflix ! 🎬");
-    history.replaceState({key: 'value'}, 'Morereflix - Learn English Through Entertainment', '/');
-
 });

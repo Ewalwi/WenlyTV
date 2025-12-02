@@ -1,0 +1,89 @@
+/* morereflix/mainMenu/tv-series-details.css */
+
+#episodes-section #season-select {
+    background-color: var(--cinema-dark);
+    border: 1px solid var(--text-secondary);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+}
+
+#episodes-section #season-select:hover {
+    border-color: var(--cinema-red);
+}
+
+#episodes-list {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: thin;  /* Firefox */
+    scrollbar-color: var(--cinema-red) var(--cinema-dark);
+}
+
+#episodes-list::-webkit-scrollbar {
+    width: 8px;
+}
+#episodes-list::-webkit-scrollbar-thumb {
+    background: var(--cinema-red);
+    border-radius: 4px;
+}
+#episodes-list::-webkit-scrollbar-track {
+    background: var(--cinema-dark);
+}
+
+.episode-item {
+    background: rgba(20, 20, 20, 0.7);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    display: flex;
+    gap: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.episode-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--cinema-red);
+}
+
+.episode-item img {
+    width: 8rem;
+    height: 4.5rem;
+    object-fit: cover;
+    border-radius: 0.25rem;
+}
+
+.episode-details {
+    flex: 1;
+}
+
+.episode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.episode-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.episode-runtime {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.episode-overview {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    /* line-clamp */
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;  
+}
