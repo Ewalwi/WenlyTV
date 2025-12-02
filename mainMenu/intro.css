@@ -1,4 +1,4 @@
-/* morereflix/mainMenu/intro.css - Minimalist Version */
+/* morereflix/mainMenu/intro.css - Faithful copy of Wenly's intro */
 
 .intro-animation-container {
     position: fixed;
@@ -11,55 +11,145 @@
     overflow: hidden;
 }
 
+.intro-animation-container .animated-background {
+    position: absolute;
+    inset: 0;
+}
+
+.intro-animation-container .pulse-gradient {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(220, 38, 38, 0.1) 0%, transparent 70%);
+    animation: intro-pulse 2s ease-in-out infinite;
+}
+
+/* Film strip effect */
+.intro-animation-container .film-strip-effect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.2;
+}
+
+.intro-animation-container .film-strip-effect .film-strip-inner {
+    display: flex;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.intro-animation-container .film-strip-effect .strip {
+    width: 2rem; /* w-8 */
+    background-color: rgba(255, 255, 255, 0.1);
+    animation-name: intro-slideDown;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
 .intro-animation-container .main-content {
+    position: relative;
+    z-index: 10;
     text-align: center;
 }
 
 .intro-animation-container .logo-wrapper {
-    transition: opacity 1.5s ease-in-out;
+    transition: all 1s;
     opacity: 0;
+    transform: scale(0.5);
 }
 
 .intro-animation-container .logo-wrapper.stage-1 {
     opacity: 1;
+    transform: scale(1);
 }
 
 .intro-animation-container .icon-container {
     display: flex;
     justify-content: center;
-    margin-bottom: 2rem;
+    margin-bottom: 2rem; /* mb-8 */
 }
 
-.intro-animation-container .film-icon {
+.intro-animation-container .icon-container .relative {
+    position: relative;
+}
+
+.intro-animation-container .icon-container .film-icon {
     font-size: 8rem;
+    width: 8rem;
+    height: 8rem;
     color: var(--cinema-red);
+    filter: drop-shadow(0 0 30px rgba(220, 38, 38, 0.6));
 }
 
-.intro-animation-container .title-wrapper {
-    transition: opacity 1.5s ease-in-out;
+.intro-animation-container .icon-container .film-icon.stage-2 {
+    animation: intro-spin 2s linear;
+}
+
+.intro-animation-container .radiating-circles .circle-ping {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 4px solid var(--cinema-red);
+    animation: intro-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.intro-animation-container .radiating-circles .circle-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 2px solid var(--cinema-red);
+    animation: intro-pulse 2s ease-in-out infinite;
+    animation-delay: 0.5s;
+}
+
+.intro-animation-container .title-wrapper,
+.intro-animation-container .subtitle-wrapper {
+    transition: all 1s;
     opacity: 0;
+    transform: translateY(2.5rem);
 }
 
 .intro-animation-container .title-wrapper.stage-2 {
+    transition-delay: 0.5s;
     opacity: 1;
+    transform: translateY(0);
 }
 
 .intro-animation-container .title {
-    font-size: 6rem;
+    font-size: 6rem; /* text-7xl md:text-9xl */
     font-weight: bold;
     color: white;
-    margin-bottom: 1rem;
+    margin-bottom: 1rem; /* mb-4 */
+    text-shadow: 0 0 20px rgba(220, 38, 38, 0.8), 0 0 40px rgba(220, 38, 38, 0.5);
     font-family: 'Bebas Neue', cursive;
     letter-spacing: 0.1em;
 }
 
+.intro-animation-container .title.stage-3 {
+    animation: intro-glow 1.5s ease-in-out infinite;
+}
+
+.intro-animation-container .subtitle-wrapper.stage-3 {
+    transition-delay: 1s;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.intro-animation-container .subtitle {
+    font-size: 1.875rem; /* text-3xl */
+    color: var(--cinema-gold);
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.2em;
+}
+
 .intro-animation-container .loader-bar-wrapper {
-    margin-top: 3rem;
-    width: 16rem;
+    margin-top: 3rem; /* mt-12 */
+    width: 16rem; /* w-64 */
     margin-left: auto;
     margin-right: auto;
     opacity: 0;
-    transition: opacity 1.5s ease-in-out;
+    transition: opacity 0.5s;
 }
 
 .intro-animation-container .loader-bar-wrapper.stage-3 {
@@ -67,7 +157,7 @@
 }
 
 .intro-animation-container .loader-bar {
-    height: 4px;
+    height: 4px; /* h-1 */
     background-color: rgba(255, 255, 255, 0.2);
     border-radius: 9999px;
     overflow: hidden;
@@ -75,14 +165,43 @@
 
 .intro-animation-container .loader-fill {
     height: 100%;
-    background-color: var(--cinema-red);
+    background: linear-gradient(to right, var(--cinema-red), var(--cinema-gold));
     border-radius: 9999px;
     width: 0%;
-    animation: intro-loadBar 4s ease-out forwards;
-    animation-delay: 8s; /* Start loading bar animation later */
+    animation: intro-loadBar 2.6s ease-out forwards;
+    animation-delay: 9.4s;
+}
+
+/* Keyframes */
+@keyframes intro-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes intro-slideDown {
+    0%, 100% { transform: translateY(-100%); }
+    50% { transform: translateY(100%); }
 }
 
 @keyframes intro-loadBar {
     from { width: 0%; }
     to { width: 100%; }
+}
+
+@keyframes intro-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes intro-glow {
+    50% {
+        text-shadow: 0 0 30px rgba(220, 38, 38, 1), 0 0 60px rgba(220, 38, 38, 0.7);
+    }
+}
+
+@keyframes intro-ping {
+    75%, 100% {
+        transform: scale(2.5);
+        opacity: 0;
+    }
 }

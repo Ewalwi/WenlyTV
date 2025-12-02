@@ -2,19 +2,35 @@ function showIntroAnimation(onComplete) {
     const introContainer = document.createElement('div');
     introContainer.className = 'intro-animation-container';
     
+    let filmStripHTML = '<div class="film-strip-inner">';
+    for (let i = 0; i < 10; i++) {
+        filmStripHTML += `<div class="strip" style="animation-duration: ${1 + i * 0.1}s;"></div>`;
+    }
+    filmStripHTML += '</div>';
+
     introContainer.innerHTML = `
+        <div class="animated-background">
+            <div class="pulse-gradient"></div>
+            <div class="film-strip-effect">${filmStripHTML}</div>
+        </div>
         <div class="main-content">
             <div class="logo-wrapper">
                 <div class="icon-container">
-                    <i class="fas fa-film film-icon"></i>
+                    <div class="relative">
+                        <i class="fas fa-film film-icon"></i>
+                        <div class="radiating-circles"></div>
+                    </div>
                 </div>
-            </div>
-            <div class="title-wrapper">
-                <h1 class="title">WENLY TV</h1>
-            </div>
-            <div class="loader-bar-wrapper">
-                <div class="loader-bar">
-                    <div class="loader-fill"></div>
+                <div class="title-wrapper">
+                    <h1 class="title">WENLY TV</h1>
+                </div>
+                <div class="subtitle-wrapper">
+                    <p class="subtitle">VOTRE EXPÉRIENCE CINÉMA</p>
+                </div>
+                <div class="loader-bar-wrapper">
+                    <div class="loader-bar">
+                        <div class="loader-fill"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -26,14 +42,26 @@ function showIntroAnimation(onComplete) {
     audio.play().catch(e => console.log('Audio play failed:', e));
 
     const logoWrapper = introContainer.querySelector('.logo-wrapper');
+    const filmIcon = introContainer.querySelector('.film-icon');
+    const radiatingCircles = introContainer.querySelector('.radiating-circles');
     const titleWrapper = introContainer.querySelector('.title-wrapper');
+    const title = introContainer.querySelector('.title');
+    const subtitleWrapper = introContainer.querySelector('.subtitle-wrapper');
     const loaderWrapper = introContainer.querySelector('.loader-bar-wrapper');
 
-    // Staggered fade-in animation over 12 seconds
-    setTimeout(() => logoWrapper.classList.add('stage-1'), 500);       // Logo appears
-    setTimeout(() => titleWrapper.classList.add('stage-2'), 4000);     // Title appears
-    setTimeout(() => loaderWrapper.classList.add('stage-3'), 8000);     // Loader appears and starts filling
-
+    setTimeout(() => logoWrapper.classList.add('stage-1'), 1333);
+    setTimeout(() => {
+        filmIcon.classList.add('stage-2');
+        radiatingCircles.innerHTML = '<div class="circle-ping"></div><div class="circle-pulse"></div>';
+        titleWrapper.classList.add('stage-2');
+    }, 3000);
+    setTimeout(() => {
+        title.classList.add('stage-3');
+        subtitleWrapper.classList.add('stage-3');
+    }, 5666);
+    setTimeout(() => {
+        loaderWrapper.classList.add('stage-3');
+    }, 8333);
     setTimeout(() => {
         introContainer.style.transition = 'opacity 0.5s ease-out';
         introContainer.style.opacity = 0;
@@ -41,7 +69,7 @@ function showIntroAnimation(onComplete) {
             document.body.removeChild(introContainer);
             if (onComplete) onComplete();
         }, 500);
-    }, 12000);
+    }, 10000);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -134,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
             videoModalProviderInfo.textContent = `Provider: ${currentProviders[0].name}`;
             loadingSpinner.style.display = "block";
             videoPlayerContainer.innerHTML = "";
+            providerAlert.classList.add('show');
             
             setVideoSource(id, type, season, episode);
 
