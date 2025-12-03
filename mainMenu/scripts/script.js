@@ -15,15 +15,114 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let myList = JSON.parse(localStorage.getItem('myList')) || [];
+    let watchedMovies = JSON.parse(localStorage.getItem('watchedMovies')) || [];
     let currentHeroMovie = null;
 
+    console.log("Initial myList:", myList);
+    console.log("Initial watchedMovies:", watchedMovies);
+
+    async function fetchMovieDetails(movieId) {
+        const response = await fetch(`${base_url}/movie/${movieId}?api_key=${api_key}`);
+        const data = await response.json();
+        return data;
+    }
+
+    async function getRecommendations() {
+        const recommendedMovies = new Set();
+        const movieGenres = new Set();
+
+        // 1. Get genres from watched movies
+        for (const movieId of watchedMovies) {
+            const movie = await fetchMovieDetails(movieId);
+            if (movie && movie.genres) {
+                movie.genres.forEach(genre => movieGenres.add(genre.id));
+            }
+        }
+        console.log("Genres from watched movies:", Array.from(movieGenres));
+
+        // 2. Fetch movies based on genres
+        for (const genreId of movieGenres) {
+            const response = await fetch(`${base_url}/discover/movie?api_key=${api_key}&with_genres=${genreId}&sort_by=popularity.desc`);
+            const data = await response.json();
+            data.results.forEach(movie => {
+                if (!watchedMovies.includes(movie.id)) { // Avoid recommending already watched movies
+                    recommendedMovies.add(movie);
+                }
+            });
+        }
+        console.log("Genre-based recommended movies count:", recommendedMovies.size);
+
+
+        // 3. Fallback to popular movies if not enough recommendations
+        if (recommendedMovies.size < 10) { // Aim for at least 10 recommendations
+            console.log("Not enough recommendations, falling back to trending movies.");
+            const response = await fetch(endpoints.trending); // Use trending as a fallback
+            const data = await response.json();
+            data.results.forEach(movie => {
+                if (!watchedMovies.includes(movie.id)) {
+                    recommendedMovies.add(movie);
+                }
+            });
+        }
+        
+        return Array.from(recommendedMovies).slice(0, 20); // Limit to 20 recommendations
+    }
+
+    async function populateRecommendations() {
+        console.log("Populating recommendations...");
+        const recommendations = await getRecommendations();
+        console.log("Fetched recommendations:", recommendations);
+        const container = document.querySelector('#recommended-scroller');
+        if (!container) {
+            console.error("Recommended scroller container not found!");
+            return;
+        }
+        container.innerHTML = "";
+
+        recommendations.forEach(movie => {
+            const movieCard = document.createElement("div");
+            movieCard.classList.add("movie-card");
+            movieCard.id = movie.id;
+
+            const isAdded = myList.includes(movie.id);
+            const iconClass = isAdded ? 'fa-check' : 'fa-plus';
+
+            movieCard.innerHTML = `
+                <img src="https://image.tmdb.org/t/p/w500/${movie.poster_path}" alt="${movie.title}">
+                <div class="movie-card-overlay">
+                    <h3>${movie.title}</h3>
+                    <div class="movie-card-rating">
+                        <i class="fas fa-star"></i>
+                        <span>${movie.vote_average.toFixed(1)}</span>
+                    </div>
+                    <button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>
+                    <button class="add-to-list-btn" data-id="${movie.id}"><i class="fas ${iconClass}"></i></button>
+                    <a href="movie-details.html?id=${movie.id}" class="more-info-btn" data-id="${movie.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>
+                </div>
+            `;
+            container.appendChild(movieCard);
+        });
+        console.log(`Populated ${recommendations.length} recommendations.`);
+    }
+
     function fetchAndPopulate(endpoint, selector) {
+        console.log(`Fetching and populating for selector: ${selector} from endpoint: ${endpoint}`);
         fetch(endpoint)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(data => {
                 const movies = data.results;
+                console.log(`Received ${movies.length} movies for selector: ${selector}`);
                 const container = document.querySelector(selector);
-                container.innerHTML = "";
+                if (!container) {
+                    console.error(`Container not found for selector: ${selector}`);
+                    return;
+                }
+                container.innerHTML = ""; 
 
                 movies.forEach((movie, index) => {
                     if (index === 0 && selector === selectors.trending) {
@@ -52,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                     container.appendChild(movieCard);
                 });
+                console.log(`Populated ${movies.length} movies for selector: ${selector}.`);
             })
             .catch(error => console.error(`Error fetching ${selector}:`, error));
     }
@@ -130,9 +230,16 @@ document.addEventListener('DOMContentLoaded', () => {
         
         e.stopPropagation();
         
-        const itemId = target.dataset.id;
+        const itemId = parseInt(target.dataset.id);
         const itemType = target.dataset.type || 'movie';
         const itemTitle = target.dataset.title || '';
+
+        // Add to watched movies
+        if (itemType === 'movie' && !watchedMovies.includes(itemId)) {
+            watchedMovies.push(itemId);
+            localStorage.setItem('watchedMovies', JSON.stringify(watchedMovies));
+            populateRecommendations(); // Refresh recommendations
+        }
 
         if (typeof window.openVideoModal === 'function') {
             window.openVideoModal({
@@ -159,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchAndPopulate(endpoints.trending, selectors.trending);
     fetchAndPopulate(endpoints.newReleases, selectors.newReleases);
     fetchAndPopulate(endpoints.scifi, selectors.scifi);
+    populateRecommendations(); // Call to populate recommendations
 
     const homeSearchInput = document.getElementById('home-search-input');
     if (homeSearchInput) {

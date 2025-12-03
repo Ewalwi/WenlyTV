@@ -23,7 +23,7 @@
         </a>
         <nav class="nav-primary">
             <a href="index.html" class="nav-item active">Home</a>
-            <a href="#" class="nav-item">Movies</a>
+            <a href="movies.html" class="nav-item">Movies</a>
             <a href="tv-shows.html" class="nav-item">Séries</a>
             <a href="my-list.html" class="nav-item">My List</a>
         </nav>
@@ -96,6 +96,12 @@
                     <!-- Movie/TV posters will be dynamically loaded here -->
                 </div>
             </div>
+            <div class="content-row">
+                <h2 class="row-title"><i class="fas fa-star text-red"></i> Recommandé pour vous</h2>
+                <div class="media-scroller" id="recommended-scroller">
+                    <!-- Recommended movies will be dynamically loaded here -->
+                </div>
+            </div>
         </section>
     </main>
 
@@ -148,5 +154,6 @@
 
     <script src="./scripts/script.js"></script>
     <script src="./scripts/videoplayer.js"></script>
+    <script src="./scripts/analytics.js" defer></script>
   </body>
 </html>
