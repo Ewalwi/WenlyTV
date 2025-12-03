@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!sessionStorage.getItem('providerAlertDismissed')) {
                 setTimeout(() => {
-                    if(providerAlert) providerAlert.classList.add('show');
+                    // if(providerAlert) providerAlert.classList.add('show');
                     sessionStorage.setItem('providerAlertDismissed', 'true');
                 }, 1000);
             }
