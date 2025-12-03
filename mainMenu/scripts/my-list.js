@@ -65,6 +65,16 @@ document.addEventListener('DOMContentLoaded', () => {
         handlePlayClick(e); // Keep the play button functionality
     });
 
+    // Burger menu functionality
+    const burgerMenu = document.querySelector('.burger-menu');
+    const navPrimary = document.querySelector('.nav-primary');
+
+    if (burgerMenu && navPrimary) {
+        burgerMenu.addEventListener('click', () => {
+            navPrimary.classList.toggle('active');
+        });
+    }
+
     function handlePlayClick(e) {
         const target = e.target.closest('.play-btn');
         if (!target) return;

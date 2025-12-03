@@ -118,4 +118,14 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.value = query;
         search();
     }
+
+    // Burger menu functionality
+    const burgerMenu = document.querySelector('.burger-menu');
+    const navPrimary = document.querySelector('.nav-primary');
+
+    if (burgerMenu && navPrimary) {
+        burgerMenu.addEventListener('click', () => {
+            navPrimary.classList.toggle('active');
+        });
+    }
 });

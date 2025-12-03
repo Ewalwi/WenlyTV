@@ -36,6 +36,16 @@ h1, h2, h3, h4, h5, h6 {
     letter-spacing: 0.05em;
 }
 
+.burger-menu {
+    display: none; /* Hidden by default on large screens */
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 1001; /* Ensure it's above other content when visible */
+}
+
 .header {
     position: fixed;
     top: 0;
@@ -738,9 +748,34 @@ body {
     .header {
         padding: 1rem;
     }
-    
+
     .nav-primary {
-        display: none; /* Hide nav links on mobile for simplicity */
+        position: fixed;
+        top: 0;
+        right: -100%; /* Start off-screen */
+        width: 75%; /* Adjust as needed */
+        max-width: 300px; /* Optional: limit max width */
+        height: 100vh;
+        background-color: var(--cinema-dark);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: right 0.3s ease-in-out;
+        z-index: 999;
+        display: flex; /* Ensure flex is applied even when hidden */
+    }
+
+    .nav-primary.active {
+        right: 0; /* Slide in */
+    }
+
+    .nav-primary .nav-item {
+        padding: 10px 0;
+        font-size: 1.5rem;
+    }
+
+    .burger-menu {
+        display: block; /* Make burger menu visible on small screens */
     }
 
     .main-content {
