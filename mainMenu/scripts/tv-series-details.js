@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const genres = document.getElementById('movie-genres');
     const overview = document.getElementById('movie-overview');
     
+    const trailerButton = document.getElementById('trailer-button'); // Added
     const favoriteButton = document.getElementById('favorite-button');
     const favoriteIcon = document.getElementById('favorite-icon');
     const favoriteText = document.getElementById('favorite-text');
@@ -47,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const fetchSeriesDetails = async () => {
         try {
-            const response = await fetch(`${base_url}/tv/${seriesId}?api_key=${api_key}`);
+            const response = await fetch(`${base_url}/tv/${seriesId}?api_key=${api_key}&append_to_response=videos`);
             const series = await response.json();
             currentSeries = series;
 
@@ -110,6 +111,17 @@ document.addEventListener('DOMContentLoaded', () => {
         seasonSelect.addEventListener('change', () => {
             fetchSeasonDetails(seasonSelect.value);
         });
+
+        // Trailer Button
+        const trailer = series.videos && series.videos.results.find(vid => vid.type === 'Trailer' && vid.site === 'YouTube');
+        if (trailer) {
+            trailerButton.style.display = 'inline-block'; // Show button
+            trailerButton.addEventListener('click', () => {
+                window.open(`https://www.youtube.com/watch?v=${trailer.key}`, '_blank');
+            });
+        } else {
+            trailerButton.style.display = 'none'; // Hide button if no trailer
+        }
 
         favoriteButton.addEventListener('click', toggleFavorite);
     };

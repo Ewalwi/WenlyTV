@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="tv-series-details.css"> <!-- Specific styles for this page -->
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="manifest" href="/manifest.json">
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -71,6 +72,10 @@
 
                         <!-- Actions -->
                         <div class="flex flex-wrap gap-4 pt-4">
+                            <button id="trailer-button" class="btn btn-secondary">
+                                <i class="fas fa-film"></i>
+                                Bande-annonce
+                            </button>
                             <button id="favorite-button" class="btn btn-secondary">
                                 <i id="favorite-icon" class="far fa-heart"></i>
                                 <span id="favorite-text">Ajouter aux favoris</span>
@@ -92,9 +97,43 @@
                 </div>
             </div>
 
-            <!-- Loading Spinner -->
-            <div id="loading-spinner" class="min-h-screen flex items-center justify-center">
-                <div class="loading-spinner"></div>
+            <!-- Loading Skeleton -->
+            <div id="loading-spinner" class="min-h-screen flex items-center justify-center p-6 md:p-12">
+                <div class="flex flex-col md:flex-row gap-12 w-full max-w-7xl">
+                    <!-- Poster Skeleton -->
+                    <div class="flex-shrink-0 w-full md:w-80 h-96 rounded-xl skeleton-loader"></div>
+                    <!-- Details Skeleton -->
+                    <div class="flex-1 space-y-6">
+                        <div class="space-y-4">
+                            <div class="h-10 w-3/4 rounded-md skeleton-loader"></div> <!-- Title -->
+                            <div class="h-6 w-1/2 rounded-md skeleton-loader"></div> <!-- Tagline -->
+                        </div>
+                        <div class="flex flex-wrap gap-6">
+                            <div class="h-5 w-24 rounded-md skeleton-loader"></div> <!-- Meta 1 -->
+                            <div class="h-5 w-20 rounded-md skeleton-loader"></div> <!-- Meta 2 -->
+                            <div class="h-5 w-28 rounded-md skeleton-loader"></div> <!-- Meta 3 -->
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <div class="h-8 w-20 rounded-full skeleton-loader"></div> <!-- Genre 1 -->
+                            <div class="h-8 w-24 rounded-full skeleton-loader"></div> <!-- Genre 2 -->
+                        </div>
+                        <div class="space-y-2">
+                            <div class="h-6 w-32 rounded-md skeleton-loader"></div> <!-- Synopsis Title -->
+                            <div class="h-4 w-full rounded-md skeleton-loader"></div>
+                            <div class="h-4 w-11/12 rounded-md skeleton-loader"></div>
+                            <div class="h-4 w-5/6 rounded-md skeleton-loader"></div>
+                        </div>
+                        <div class="flex gap-4 pt-4">
+                            <div class="h-12 w-40 rounded-md skeleton-loader"></div> <!-- Button 1 -->
+                            <div class="h-12 w-40 rounded-md skeleton-loader"></div> <!-- Button 2 -->
+                        </div>
+                        <div class="h-16 w-full rounded-md skeleton-loader"></div> <!-- Season Selector -->
+                        <div class="space-y-4">
+                            <div class="h-20 w-full rounded-md skeleton-loader"></div> <!-- Episode 1 -->
+                            <div class="h-20 w-full rounded-md skeleton-loader"></div> <!-- Episode 2 -->
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -110,7 +149,7 @@
         <button class="switch-provider-btn btn-secondary">Changer de provider</button>
       </div>
       <div class="video-container">
-        <div class="loading-spinner video-modal-spinner"></div>
+        <div class="video-modal-spinner skeleton-loader" style="width: 80%; height: 80%; position: absolute; top: 10%; left: 10%;"></div>
         <div class="video-player" id="videoPlayer"></div>
       </div>
       <!-- Provider Alert -->
@@ -126,7 +165,20 @@
       </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cheerio@1.0.0-rc.12/lib/index.min.js"></script>
+    <script src="./scripts/streaming-logic.js"></script>
     <script src="./scripts/videoplayer.js"></script>
     <script src="./scripts/tv-series-details.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker: Registered'))
+                    .catch(err => console.error(`Service Worker: Error: ${err}`));
+            });
+        }
+    </script>
 </body>
 </html>

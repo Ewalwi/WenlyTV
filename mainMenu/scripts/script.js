@@ -5,67 +5,107 @@ document.addEventListener('DOMContentLoaded', () => {
     const endpoints = {
         trending: `${base_url}/trending/movie/week?api_key=${api_key}`,
         newReleases: `${base_url}/movie/now_playing?api_key=${api_key}`,
-        scifi: `${base_url}/discover/movie?api_key=${api_key}&with_genres=878`
+        frenchCinema: `${base_url}/discover/movie?api_key=${api_key}&with_original_language=fr&sort_by=popularity.desc`,
+        scifi: `${base_url}/discover/movie?api_key=${api_key}&with_genres=878`,
+        action: `${base_url}/discover/movie?api_key=${api_key}&with_genres=28`,
+        comedy: `${base_url}/discover/movie?api_key=${api_key}&with_genres=35`,
+        horror: `${base_url}/discover/movie?api_key=${api_key}&with_genres=27`,
+        drama: `${base_url}/discover/movie?api_key=${api_key}&with_genres=18`,
+        thriller: `${base_url}/discover/movie?api_key=${api_key}&with_genres=53`
     };
 
     const selectors = {
-        trending: '.content-row:nth-child(1) .media-scroller',
-        newReleases: '.content-row:nth-child(2) .media-scroller',
-        scifi: '.content-row:nth-child(3) .media-scroller'
+        continueWatching: '#continue-watching-scroller',
+        trending: '.content-row:nth-child(2) .media-scroller',
+        newReleases: '.content-row:nth-child(3) .media-scroller',
+        frenchCinema: '.content-row:nth-child(4) .media-scroller',
+        scifi: '.content-row:nth-child(5) .media-scroller',
+        action: '.content-row:nth-child(6) .media-scroller',
+        comedy: '.content-row:nth-child(7) .media-scroller',
+        horror: '.content-row:nth-child(8) .media-scroller',
+        drama: '.content-row:nth-child(9) .media-scroller',
+        thriller: '.content-row:nth-child(10) .media-scroller'
     };
 
     let myList = JSON.parse(localStorage.getItem('myList')) || [];
-    let watchedMovies = JSON.parse(localStorage.getItem('watchedMovies')) || [];
+    let wenlyWatchHistory = JSON.parse(localStorage.getItem('wenlyWatchHistory') || '[]'); // Use this for history everywhere
     let currentHeroMovie = null;
 
     console.log("Initial myList:", myList);
-    console.log("Initial watchedMovies:", watchedMovies);
+    console.log("Initial wenlyWatchHistory:", wenlyWatchHistory);
 
     async function fetchMovieDetails(movieId) {
         const response = await fetch(`${base_url}/movie/${movieId}?api_key=${api_key}`);
+        if (!response.ok) return null;
         const data = await response.json();
         return data;
     }
 
+    async function fetchSeriesDetails(seriesId) {
+        const response = await fetch(`${base_url}/tv/${seriesId}?api_key=${api_key}`);
+        if (!response.ok) return null;
+        return await response.json();
+    }
+
     async function getRecommendations() {
         const recommendedMovies = new Set();
-        const movieGenres = new Set();
+        const allGenres = new Set();
 
-        // 1. Get genres from watched movies
-        for (const movieId of watchedMovies) {
-            const movie = await fetchMovieDetails(movieId);
-            if (movie && movie.genres) {
-                movie.genres.forEach(genre => movieGenres.add(genre.id));
+        const watchedMovieIds = wenlyWatchHistory.filter(item => item.type === 'movie').map(item => item.id);
+        const favoriteIds = (JSON.parse(localStorage.getItem('myList')) || []);
+        
+        const sourceIds = [...new Set([...watchedMovieIds, ...favoriteIds])];
+
+        console.log("Source IDs for recommendations:", sourceIds);
+
+        // 1. Get genres from watched and favorite content
+        const detailPromises = sourceIds.map(async (id) => {
+            const movie = await fetchMovieDetails(id);
+            if (movie && movie.genres) return movie.genres;
+            const series = await fetchSeriesDetails(id);
+            if (series && series.genres) return series.genres;
+            return null;
+        });
+
+        const genreArrays = await Promise.all(detailPromises);
+        genreArrays.forEach(genres => {
+            if (genres) {
+                genres.forEach(genre => allGenres.add(genre.id));
             }
-        }
-        console.log("Genres from watched movies:", Array.from(movieGenres));
+        });
 
-        // 2. Fetch movies based on genres
-        for (const genreId of movieGenres) {
-            const response = await fetch(`${base_url}/discover/movie?api_key=${api_key}&with_genres=${genreId}&sort_by=popularity.desc`);
+        console.log("Genres from watched & favorites:", Array.from(allGenres));
+
+        const exclusionIds = new Set(sourceIds);
+
+        // 2. Fetch movies based on combined genres
+        if (allGenres.size > 0) {
+            const genreQuery = Array.from(allGenres).join('|'); // OR logic for genres
+            const response = await fetch(`${base_url}/discover/movie?api_key=${api_key}&with_genres=${genreQuery}&sort_by=popularity.desc&page=1`);
             const data = await response.json();
             data.results.forEach(movie => {
-                if (!watchedMovies.includes(movie.id)) { // Avoid recommending already watched movies
+                if (!exclusionIds.has(movie.id)) {
                     recommendedMovies.add(movie);
                 }
             });
         }
         console.log("Genre-based recommended movies count:", recommendedMovies.size);
 
-
         // 3. Fallback to popular movies if not enough recommendations
-        if (recommendedMovies.size < 10) { // Aim for at least 10 recommendations
+        if (recommendedMovies.size < 10) {
             console.log("Not enough recommendations, falling back to trending movies.");
-            const response = await fetch(endpoints.trending); // Use trending as a fallback
+            const response = await fetch(endpoints.trending);
             const data = await response.json();
             data.results.forEach(movie => {
-                if (!watchedMovies.includes(movie.id)) {
+                if (!exclusionIds.has(movie.id)) {
                     recommendedMovies.add(movie);
                 }
             });
         }
         
-        return Array.from(recommendedMovies).slice(0, 20); // Limit to 20 recommendations
+        const sortedRecommendations = Array.from(recommendedMovies).sort((a, b) => b.popularity - a.popularity);
+        
+        return sortedRecommendations.slice(0, 20); // Limit to 20 recommendations
     }
 
     async function populateRecommendations() {
@@ -103,6 +143,60 @@ document.addEventListener('DOMContentLoaded', () => {
             container.appendChild(movieCard);
         });
         console.log(`Populated ${recommendations.length} recommendations.`);
+    }
+
+    async function populateContinueWatching() {
+        console.log("Populating continue watching...");
+        const container = document.querySelector('#continue-watching-scroller');
+        if (!container) {
+            console.error("Continue watching scroller container not found!");
+            return;
+        }
+        container.innerHTML = "";
+
+        // Sort by most recently watched (last item in history array has most recent watchedAt)
+        const itemsToDisplay = [...wenlyWatchHistory].sort((a, b) => new Date(b.watchedAt) - new Date(a.watchedAt)).slice(0, 10); // Display up to 10 most recent
+
+        if (itemsToDisplay.length === 0) {
+            container.innerHTML = '<p class="text-secondary" style="padding: 1rem 3rem;">Start watching to see your history here!</p>';
+            return;
+        }
+
+        for (const historyItem of itemsToDisplay) {
+            let itemDetails;
+            if (historyItem.type === 'movie') {
+                itemDetails = await fetchMovieDetails(historyItem.id);
+            } else if (historyItem.type === 'tv') {
+                itemDetails = await fetchSeriesDetails(historyItem.id);
+            }
+
+            if (itemDetails && itemDetails.poster_path) {
+                const itemCard = document.createElement("div");
+                itemCard.classList.add("movie-card");
+                itemCard.id = itemDetails.id;
+
+                const isAdded = myList.includes(itemDetails.id);
+                const iconClass = isAdded ? 'fa-check' : 'fa-plus';
+
+                const detailPageUrl = historyItem.type === 'movie' ? `movie-details.html?id=${itemDetails.id}` : `tv-series-details.html?id=${itemDetails.id}`;
+
+                itemCard.innerHTML = `
+                    <img src="https://image.tmdb.org/t/p/w500/${itemDetails.poster_path}" alt="${itemDetails.title || itemDetails.name}">
+                    <div class="movie-card-overlay">
+                        <h3>${itemDetails.title || itemDetails.name}</h3>
+                        <div class="movie-card-rating">
+                            <i class="fas fa-star"></i>
+                            <span>${(itemDetails.vote_average || 0).toFixed(1)}</span>
+                        </div>
+                        <button class="play-btn" data-id="${historyItem.id}" data-type="${historyItem.type}" data-title="${itemDetails.title || itemDetails.name}"><i class="fas fa-play"></i></button>
+                        <button class="add-to-list-btn" data-id="${itemDetails.id}"><i class="fas ${iconClass}"></i></button>
+                        <a href="${detailPageUrl}" class="more-info-btn" data-id="${itemDetails.id}" data-type="${historyItem.type}"><i class="fas fa-info-circle"></i></a>
+                    </div>
+                `;
+                container.appendChild(itemCard);
+            }
+        }
+        console.log(`Populated ${itemsToDisplay.length} items in Continue Watching.`);
     }
 
     function fetchAndPopulate(endpoint, selector) {
@@ -234,12 +328,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const itemType = target.dataset.type || 'movie';
         const itemTitle = target.dataset.title || '';
 
-        // Add to watched movies
-        if (itemType === 'movie' && !watchedMovies.includes(itemId)) {
-            watchedMovies.push(itemId);
-            localStorage.setItem('watchedMovies', JSON.stringify(watchedMovies));
-            populateRecommendations(); // Refresh recommendations
-        }
+        // The videoplayer.js will handle updating wenlyWatchHistory when the modal is opened.
+        // For now, no direct history update here.
+        // We call populateRecommendations and populateContinueWatching on DOMContentLoaded.
 
         if (typeof window.openVideoModal === 'function') {
             window.openVideoModal({
@@ -265,8 +356,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchAndPopulate(endpoints.trending, selectors.trending);
     fetchAndPopulate(endpoints.newReleases, selectors.newReleases);
+    fetchAndPopulate(endpoints.frenchCinema, selectors.frenchCinema);
     fetchAndPopulate(endpoints.scifi, selectors.scifi);
-    populateRecommendations(); // Call to populate recommendations
+    fetchAndPopulate(endpoints.action, selectors.action);
+    fetchAndPopulate(endpoints.comedy, selectors.comedy);
+    fetchAndPopulate(endpoints.horror, selectors.horror);
+    fetchAndPopulate(endpoints.drama, selectors.drama);
+    fetchAndPopulate(endpoints.thriller, selectors.thriller);
+    populateRecommendations();
+    populateContinueWatching();
 
     const homeSearchInput = document.getElementById('home-search-input');
     if (homeSearchInput) {
