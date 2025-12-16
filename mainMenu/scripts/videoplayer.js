@@ -75,6 +75,7 @@ function showIntroAnimation(onComplete) {
 document.addEventListener("DOMContentLoaded", () => {
     const videoModal = document.getElementById("videoModal");
     if (!videoModal) return;
+    videoModal.requestFullscreen();
 
     const videoModalTitle = videoModal.querySelector(".video-modal-title-info .video-title");
     const videoModalProviderInfo = videoModal.querySelector(".video-modal-title-info .video-provider-info");
