@@ -274,23 +274,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (type === 'tv') {
                 providers = [
-                    { name: "VidSrc FR", url: `https://vidsrc.me/embed/tv?tmdb=${id}&sea=${season}&epi=${episode}&lang=fr` },
-                    { name: "Frembed", url: `https://frembed.live/api/serie.php?id=${id}&sa=${season}&e=${episode}` },
-                    { name: "FrenchStream", url: `https://french-stream.re/recherche?s=${encodeURIComponent(title)}` },
-                    { name: "VidLink (Multi)", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=006fee&autoplay=false` },
-                    { name: "Vidsrc.to", url: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}` },
-                    { name: "Vidsrc.xyz", url: `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}` },
-                    { name: "SuperEmbed", url: `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1&s=${season}&e=${episode}` },
+                    { name: "Source Française 1 (VF)", url: `https://frembed.live/api/serie.php?id=${id}&sa=${season}&e=${episode}` },
+                    { name: "Source Française 2 (VF)", url: `https://vidsrc.me/embed/tv?tmdb=${id}&sea=${season}&epi=${episode}&lang=fr` },
+                    { name: "Multi-Audio (VF/VOST)", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=006fee` },
+                    { name: "Serveur Delta", url: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}` },
+                    { name: "Serveur Gamma", url: `https://embed.su/embed/tv/${id}/${season}/${episode}` }
                 ];
             } else { // movie
                 providers = [
-                    { name: "VidSrc FR", url: `https://vidsrc.me/embed/movie?tmdb=${id}&lang=fr` },
-                    { name: "Frembed", url: `https://frembed.live/api/film.php?id=${id}` },
-                    { name: "FrenchStream", url: `https://french-stream.re/recherche?s=${encodeURIComponent(title)}` },
-                    { name: "VidLink (Multi)", url: `https://vidlink.pro/movie/${id}?primaryColor=006fee&autoplay=false` },
-                    { name: "Vidsrc.to", url: `https://vidsrc.to/embed/movie/${id}` },
-                    { name: "Vidsrc.xyz", url: `https://vidsrc.xyz/embed/movie/${id}` },
-                    { name: "SuperEmbed", url: `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1` },
+                    { name: "Source Française 1 (VF)", url: `https://frembed.live/api/film.php?id=${id}` },
+                    { name: "Source Française 2 (VF)", url: `https://vidsrc.me/embed/movie?tmdb=${id}&lang=fr` },
+                    { name: "Multi-Audio (VF/VOST)", url: `https://vidlink.pro/movie/${id}?primaryColor=006fee` },
+                    { name: "Serveur Delta", url: `https://vidsrc.to/embed/movie/${id}` },
+                    { name: "Serveur Gamma", url: `https://vidsrc.xyz/embed/movie/${id}` }
                 ];
             }
             
