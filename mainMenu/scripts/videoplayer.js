@@ -251,6 +251,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.openVideoModal = function({ id, type, title, season = 1, episode = 1 }) {
+        // Track the play event
+        if (window.wenlyAnalytics) {
+            window.wenlyAnalytics.track('play_video', { id, type, title, season, episode });
+        }
+
         showIntroAnimation(() => {
             try {
                 const watchHistory = JSON.parse(localStorage.getItem('wenlyWatchHistory') || '[]');

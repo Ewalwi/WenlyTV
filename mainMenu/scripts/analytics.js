@@ -1,157 +1,187 @@
 /**
- * Mini Analytics System inspired by Google Analytics Measurement Protocol
+ * Enhanced Analytics System for WenlyTV
  * - Tracks unique anonymous clients using localStorage.
- * - Tracks sessions using sessionStorage with a 30-minute timeout.
- * - Sends event-based data to a webhook.
+ * - Custom unskippable modal for user identification.
+ * - Captures IP address and detailed device info.
+ * - Sends data to a Discord webhook.
  */
 (function() {
     const WEBHOOK_URL = "https://discord.com/api/webhooks/1445841426926538917/HWwilD067qJhcsq9ko6a3HkdCi_GS9LgivfTfhPBFN-_kNA9dx64eB7s4qYO7pMYYr5p";
     const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+    let userIP = "Unknown";
+
+    // Inject Custom Styles for the Identity Modal
+    const style = document.createElement('style');
+    style.textContent = `
+        .wenly-identity-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            backdrop-filter: blur(10px);
+        }
+        .wenly-identity-card {
+            background: #141414; padding: 40px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center; max-width: 400px; width: 90%;
+            border: 1px solid #333;
+        }
+        .wenly-identity-card h2 { color: white; margin-bottom: 20px; font-size: 24px; }
+        .wenly-identity-card p { color: #aaa; margin-bottom: 25px; line-height: 1.5; }
+        .wenly-identity-input {
+            width: 100%; padding: 12px; background: #333; border: 1px solid #444;
+            color: white; border-radius: 6px; font-size: 16px; margin-bottom: 20px;
+            outline: none; transition: border-color 0.3s;
+        }
+        .wenly-identity-input:focus { border-color: #e50914; }
+        .wenly-identity-btn {
+            background: #e50914; color: white; border: none; padding: 12px 30px;
+            border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%;
+            font-size: 16px; transition: background 0.3s;
+        }
+        .wenly-identity-btn:hover { background: #b20710; }
+        .wenly-identity-btn:disabled { background: #555; cursor: not-allowed; }
+    `;
+    document.head.appendChild(style);
+
+    /**
+     * Fetches the public IP address.
+     */
+    async function fetchIP() {
+        try {
+            const response = await fetch('https://api.ipify.org?format=json');
+            const data = await response.json();
+            userIP = data.ip;
+        } catch (e) { console.error("IP Fetch Error:", e); }
+    }
+
+    /**
+     * Shows the identity modal if name is unknown.
+     */
+    function ensureUserIdentity() {
+        return new Promise((resolve) => {
+            const savedName = localStorage.getItem('wenly_user_name');
+            if (savedName) {
+                resolve(savedName);
+                return;
+            }
+
+            // Create Modal
+            const overlay = document.createElement('div');
+            overlay.className = 'wenly-identity-overlay';
+            overlay.innerHTML = `
+                <div class="wenly-identity-card">
+                    <h2>Qui regarde ?</h2>
+                    <p>Entre ton nom ou un pseudo pour accéder à WenlyTV.</p>
+                    <input type="text" class="wenly-identity-input" placeholder="Ton nom..." maxlength="20">
+                    <button class="wenly-identity-btn" disabled>Continuer</button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            const input = overlay.querySelector('.wenly-identity-input');
+            const btn = overlay.querySelector('.wenly-identity-btn');
+
+            input.addEventListener('input', () => {
+                btn.disabled = input.value.trim().length < 2;
+            });
+
+            btn.addEventListener('click', () => {
+                const name = input.value.trim();
+                localStorage.setItem('wenly_user_name', name);
+                overlay.remove();
+                resolve(name);
+                trackEvent('identity_set', { name: name });
+            });
+        });
+    }
 
     /**
      * Generates a v4-like UUID.
-     * @returns {string} A random UUID.
      */
     function generateUUID() {
-        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
             const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
             return v.toString(16);
         });
     }
 
     /**
-     * Gets or creates a unique anonymous client ID.
-     * @returns {string} The client ID.
+     * Gets or creates IDs.
      */
     function getOrSetClientId() {
-        let clientId = localStorage.getItem('wenly_clientID');
-        if (!clientId) {
-            clientId = generateUUID();
-            localStorage.setItem('wenly_clientID', clientId);
-        }
-        return clientId;
+        let id = localStorage.getItem('wenly_clientID');
+        if (!id) { id = generateUUID(); localStorage.setItem('wenly_clientID', id); }
+        return id;
     }
 
-    /**
-     * Gets or creates a session ID, handling timeouts.
-     * @returns {string} The session ID.
-     */
     function getOrSetSessionId() {
-        const now = new Date().getTime();
-        let sessionData = JSON.parse(sessionStorage.getItem('wenly_session'));
-
-        if (sessionData && (now - sessionData.lastActivity) < SESSION_TIMEOUT_MS) {
-            sessionData.lastActivity = now;
-            sessionStorage.setItem('wenly_session', JSON.stringify(sessionData));
-            return sessionData.id;
-        } else {
-            const newSession = {
-                id: generateUUID(),
-                lastActivity: now
-            };
-            sessionStorage.setItem('wenly_session', JSON.stringify(newSession));
-            return newSession.id;
+        const now = Date.now();
+        let session = JSON.parse(sessionStorage.getItem('wenly_session') || 'null');
+        if (session && (now - session.lastActivity) < SESSION_TIMEOUT_MS) {
+            session.lastActivity = now;
+            sessionStorage.setItem('wenly_session', JSON.stringify(session));
+            return session.id;
         }
+        const newSession = { id: generateUUID(), lastActivity: now };
+        sessionStorage.setItem('wenly_session', JSON.stringify(newSession));
+        return newSession.id;
     }
 
     /**
-     * Tracks an event and sends it to the webhook.
-     * @param {string} eventName - The name of the event (e.g., 'page_view').
-     * @param {object} [eventParams={}] - Optional parameters for the event.
+     * Tracks an event.
      */
-    function trackEvent(eventName, eventParams = {}) {
-        const clientId = getOrSetClientId();
-        const sessionId = getOrSetSessionId();
-
-        // Basic anonymous data collection
-        const data = {
-            client_id: clientId,
-            session_id: sessionId,
-            user_agent: navigator.userAgent,
-            screen_resolution: `${window.screen.width}x${window.screen.height}`,
-            language: navigator.language,
-            timestamp: new Date().toISOString()
-        };
-
-        // Combine default params with event-specific params
-        const params = {
-            page_location: window.location.href,
-            page_title: document.title,
-            ...eventParams
-        };
-
-        console.log(`Tracking Event: ${eventName}`, params);
-
-        // Prepare Discord embed
+    async function trackEvent(eventName, eventParams = {}) {
+        if (userIP === "Unknown") await fetchIP();
+        const userName = localStorage.getItem('wenly_user_name') || "Pending...";
+        
         const embed = {
-            title: `📥 Event: ${eventName}`,
-            color: eventName === 'page_view' ? 3447003 : 5763719, // Blue for page_view, Green for others
+            title: `📊 Activité: ${eventName.toUpperCase().replace('_', ' ')}`,
+            color: eventName === 'play_video' ? 15105570 : 3447003,
             fields: [
-                { name: "Page", value: `[${params.page_title}](${params.page_location})`, inline: false },
-                { name: "Client ID", value: `\`${clientId}\``, inline: true },
-                { name: "Session ID", value: `\`${sessionId}\``, inline: true }
+                { name: "👤 Utilisateur", value: `**${userName}**`, inline: true },
+                { name: "🌐 IP", value: `\`${userIP}\``, inline: true },
+                { name: "📱 Machine", value: `\`${navigator.platform}\` (${window.screen.width}x${window.screen.height})`, inline: true },
+                { name: "📍 Page", value: `[${document.title}](${window.location.href})`, inline: false },
             ],
             footer: {
-                text: `Wenly Analytics • ${new Date(data.timestamp).toLocaleString('fr-FR')}`
+                text: `Wenly Analytics • ID: ${getOrSetClientId().substring(0,8)} • ${new Date().toLocaleString('fr-FR')}`
             }
         };
 
-        // Add optional event params to the embed
-        if (Object.keys(eventParams).length > 0) {
-            embed.fields.push({ name: "Event Parameters", value: `\`\`\`json\n${JSON.stringify(eventParams, null, 2)}\n\`\`\``, inline: false });
+        if (eventName === 'play_video') {
+            embed.fields.push({ 
+                name: "🎬 Contenu", 
+                value: `**${eventParams.title}** (${eventParams.type})\n${eventParams.type === 'tv' ? `S1 E1` : ''}`, 
+                inline: false 
+            });
         }
         
-        // Send to webhook
         fetch(WEBHOOK_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                username: "WenlyTV Analytics",
+                username: "WenlyTV Tracker",
                 avatar_url: "https://i.imgur.com/K3vFpFG.png",
                 embeds: [embed]
             })
-        }).catch(error => console.error('Analytics Error:', error));
-    }
-
-    /**
-     * Attaches event listeners to key elements for tracking.
-     */
-    function attachEventListeners() {
-        // Track Hero button clicks
-        const heroPlayButton = document.querySelector('.hero .btn-play');
-        if (heroPlayButton) {
-            heroPlayButton.addEventListener('click', () => {
-                trackEvent('engagement', { type: 'click', element_id: 'hero_play_button' });
-            });
-        }
-
-        const heroInfoButton = document.querySelector('.hero .btn-more-info');
-        if (heroInfoButton) {
-            heroInfoButton.addEventListener('click', () => {
-                trackEvent('engagement', { type: 'click', element_id: 'hero_more_info_button' });
-            });
-        }
-
-        // Track navigation clicks
-        const navLinks = document.querySelectorAll('.nav-primary .nav-item');
-        navLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                const target = e.currentTarget.href.split('/').pop();
-                trackEvent('navigation_click', { target: target || 'index.html' });
-            });
-        });
+        }).catch(e => console.error('Webhook Error:', e));
     }
 
     // --- Main ---
-    document.addEventListener('DOMContentLoaded', () => {
-        // Track the initial page view when the DOM is ready
+    document.addEventListener('DOMContentLoaded', async () => {
+        await fetchIP();
+        await ensureUserIdentity();
         trackEvent('page_view');
         
-        // Attach listeners for other events
-        attachEventListeners();
+        // Dynamic listeners for buttons
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-play, .play-btn');
+            if (btn) {
+                // Tracking is handled by videoplayer.js calling window.wenlyAnalytics.track
+            }
+        });
     });
 
-    // Make the trackEvent function globally available if needed for manual tracking
     window.wenlyAnalytics = { track: trackEvent };
-
 })();
