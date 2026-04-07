@@ -350,46 +350,57 @@ body {
     100% { transform: translateY(10px); opacity: 0; }
 }
 
-.content-rows {
-    padding: 3rem 0; /* Adjusted padding to match Wenly TV's HomePage padding-left/right: px-6 md:px-12 */
+.content-row {
     position: relative;
-    z-index: 10;
-    background: transparent; /* Changed to transparent for consistent background */
+    padding: 1.5rem 0;
 }
 
-.row-title {
-    font-size: 2.5rem; /* text-3xl md:text-4xl */
-    margin-bottom: 1.5rem;
-    padding-left: 3rem; /* Add padding consistent with .header */
+.scroller-container {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.75rem; /* space-x-3 */
-    color: var(--text-primary);
 }
 
+.scroller-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 45px;
+    height: 45px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    opacity: 0;
+}
+
+.content-row:hover .scroller-arrow {
+    opacity: 1;
+}
+
+.scroller-arrow:hover {
+    background: var(--cinema-red);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.scroller-arrow.left { left: 1rem; }
+.scroller-arrow.right { right: 1rem; }
+
 .media-scroller {
-    display: flex; /* Changed to flex for horizontal scrolling */
-    gap: 1.5rem; /* gap-6 */
-    overflow-x: auto;
-    padding: 0 3rem 1.5rem 3rem; /* padding-left/right: px-6 md:px-12, padding-bottom: pb-4 */
-    /* Custom scrollbar styles were applied globally, but might need specific tweaks for this element */
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
 .media-scroller::-webkit-scrollbar {
-    height: 10px; /* Make scrollbar visible */
-}
-
-.media-scroller::-webkit-scrollbar-track {
-    background: var(--cinema-dark);
-}
-
-.media-scroller::-webkit-scrollbar-thumb {
-    background: var(--cinema-red);
-    border-radius: 5px;
-}
-
-.media-scroller::-webkit-scrollbar-thumb:hover {
-    background: #b91c1c;
+    display: none;
 }
 
 .media-grid {

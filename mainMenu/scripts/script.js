@@ -3,15 +3,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const base_url = "https://api.themoviedb.org/3";
 
     const endpoints = {
-        trending: `${base_url}/trending/movie/week?api_key=${api_key}`,
-        newReleases: `${base_url}/movie/now_playing?api_key=${api_key}`,
-        frenchCinema: `${base_url}/discover/movie?api_key=${api_key}&with_original_language=fr&sort_by=popularity.desc`,
-        scifi: `${base_url}/discover/movie?api_key=${api_key}&with_genres=878`,
-        action: `${base_url}/discover/movie?api_key=${api_key}&with_genres=28`,
-        comedy: `${base_url}/discover/movie?api_key=${api_key}&with_genres=35`,
-        horror: `${base_url}/discover/movie?api_key=${api_key}&with_genres=27`,
-        drama: `${base_url}/discover/movie?api_key=${api_key}&with_genres=18`,
-        thriller: `${base_url}/discover/movie?api_key=${api_key}&with_genres=53`
+        trending: `${base_url}/trending/movie/week?api_key=${api_key}&language=fr-FR`,
+        newReleases: `${base_url}/movie/now_playing?api_key=${api_key}&language=fr-FR`,
+        frenchCinema: `${base_url}/discover/movie?api_key=${api_key}&with_original_language=fr&sort_by=popularity.desc&language=fr-FR`,
+        scifi: `${base_url}/discover/movie?api_key=${api_key}&with_genres=878&language=fr-FR`,
+        action: `${base_url}/discover/movie?api_key=${api_key}&with_genres=28&language=fr-FR`,
+        comedy: `${base_url}/discover/movie?api_key=${api_key}&with_genres=35&language=fr-FR`,
+        horror: `${base_url}/discover/movie?api_key=${api_key}&with_genres=27&language=fr-FR`,
+        drama: `${base_url}/discover/movie?api_key=${api_key}&with_genres=18&language=fr-FR`,
+        thriller: `${base_url}/discover/movie?api_key=${api_key}&with_genres=53&language=fr-FR`
     };
 
     const selectors = {
@@ -28,21 +28,17 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let myList = JSON.parse(localStorage.getItem('myList')) || [];
-    let wenlyWatchHistory = JSON.parse(localStorage.getItem('wenlyWatchHistory') || '[]'); // Use this for history everywhere
+    let wenlyWatchHistory = JSON.parse(localStorage.getItem('wenlyWatchHistory') || '[]');
     let currentHeroMovie = null;
 
-    console.log("Initial myList:", myList);
-    console.log("Initial wenlyWatchHistory:", wenlyWatchHistory);
-
     async function fetchMovieDetails(movieId) {
-        const response = await fetch(`${base_url}/movie/${movieId}?api_key=${api_key}`);
+        const response = await fetch(`${base_url}/movie/${movieId}?api_key=${api_key}&language=fr-FR`);
         if (!response.ok) return null;
-        const data = await response.json();
-        return data;
+        return await response.json();
     }
 
     async function fetchSeriesDetails(seriesId) {
-        const response = await fetch(`${base_url}/tv/${seriesId}?api_key=${api_key}`);
+        const response = await fetch(`${base_url}/tv/${seriesId}?api_key=${api_key}&language=fr-FR`);
         if (!response.ok) return null;
         return await response.json();
     }
@@ -199,6 +195,38 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log(`Populated ${itemsToDisplay.length} items in Continue Watching.`);
     }
 
+    function setupScrollerArrows() {
+        const scrollers = document.querySelectorAll('.media-scroller');
+        scrollers.forEach(scroller => {
+            // Check if already wrapped
+            if (scroller.parentElement.classList.contains('scroller-container')) return;
+
+            const container = document.createElement('div');
+            container.className = 'scroller-container';
+            scroller.parentNode.insertBefore(container, scroller);
+            container.appendChild(scroller);
+
+            const leftArrow = document.createElement('button');
+            leftArrow.className = 'scroller-arrow left';
+            leftArrow.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            
+            const rightArrow = document.createElement('button');
+            rightArrow.className = 'scroller-arrow right';
+            rightArrow.innerHTML = '<i class="fas fa-chevron-right"></i>';
+
+            container.appendChild(leftArrow);
+            container.appendChild(rightArrow);
+
+            leftArrow.addEventListener('click', () => {
+                scroller.scrollBy({ left: -window.innerWidth * 0.8, behavior: 'smooth' });
+            });
+
+            rightArrow.addEventListener('click', () => {
+                scroller.scrollBy({ left: window.innerWidth * 0.8, behavior: 'smooth' });
+            });
+        });
+    }
+
     function fetchAndPopulate(endpoint, selector) {
         console.log(`Fetching and populating for selector: ${selector} from endpoint: ${endpoint}`);
         fetch(endpoint)
@@ -210,12 +238,8 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .then(data => {
                 const movies = data.results;
-                console.log(`Received ${movies.length} movies for selector: ${selector}`);
                 const container = document.querySelector(selector);
-                if (!container) {
-                    console.error(`Container not found for selector: ${selector}`);
-                    return;
-                }
+                if (!container) return;
                 container.innerHTML = ""; 
 
                 movies.forEach((movie, index) => {
@@ -245,9 +269,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                     container.appendChild(movieCard);
                 });
-                console.log(`Populated ${movies.length} movies for selector: ${selector}.`);
+                setupScrollerArrows();
             })
             .catch(error => console.error(`Error fetching ${selector}:`, error));
+    }
+
+    async function surpriseMe() {
+        const randomPage = Math.floor(Math.random() * 50) + 1;
+        const response = await fetch(`${base_url}/discover/movie?api_key=${api_key}&language=fr-FR&sort_by=popularity.desc&page=${randomPage}`);
+        const data = await response.json();
+        const randomMovie = data.results[Math.floor(Math.random() * data.results.length)];
+        
+        if (typeof window.openVideoModal === 'function') {
+            window.openVideoModal({
+                id: randomMovie.id,
+                type: 'movie',
+                title: randomMovie.title
+            });
+        }
     }
 
     function updateHero(movie) {
@@ -256,25 +295,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroBackground = hero.querySelector('.hero-background');
         const heroTitle = hero.querySelector('.hero-title');
         const heroDescription = hero.querySelector('.hero-description');
-        const heroWenlyTitle = hero.querySelector('.hero-wenly-title');
-        const heroFilmIcon = hero.querySelector('.hero-film-icon');
         const heroRatingSpan = hero.querySelector('.hero-rating span');
         const heroReleaseYear = hero.querySelector('.hero-release-year');
-        const playBtn = hero.querySelector('.btn-primary');
-        const moreInfoBtn = hero.querySelector('.btn-secondary');
+        const playBtn = hero.querySelector('.btn-play');
+        const moreInfoBtn = hero.querySelector('.btn-more-info');
 
         heroBackground.style.backgroundImage = `url(https://image.tmdb.org/t/p/original/${movie.backdrop_path})`;
         heroTitle.textContent = movie.title;
         heroDescription.textContent = movie.overview;
 
-        // Set Wenly TV logo and title, if they exist
-        if (heroWenlyTitle) heroWenlyTitle.textContent = "WENLY TV";
-        if (heroFilmIcon) heroFilmIcon.style.display = 'inline-block'; // Or apply relevant class
-
-        // Set rating and release year
         if (heroRatingSpan) heroRatingSpan.textContent = movie.vote_average.toFixed(1);
         if (heroReleaseYear) heroReleaseYear.textContent = new Date(movie.release_date).getFullYear();
-
 
         playBtn.dataset.id = movie.id;
         playBtn.dataset.type = "movie";
@@ -282,6 +313,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         moreInfoBtn.dataset.id = movie.id;
         moreInfoBtn.dataset.type = "movie";
+        
+        // Add Surprise button if it doesn't exist
+        if (!hero.querySelector('.btn-surprise')) {
+            const surpriseBtn = document.createElement('button');
+            surpriseBtn.className = 'btn btn-secondary btn-surprise';
+            surpriseBtn.innerHTML = '<i class="fas fa-random"></i> Surprise-moi !';
+            surpriseBtn.style.marginLeft = '10px';
+            surpriseBtn.addEventListener('click', surpriseMe);
+            hero.querySelector('.hero-buttons').appendChild(surpriseBtn);
+        }
     }
 
     function handleMyListClick(e) {

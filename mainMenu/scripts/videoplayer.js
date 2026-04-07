@@ -274,41 +274,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (type === 'tv') {
                 providers = [
-                    { name: "VidLink", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?player=jw&primaryColor=006fee&secondaryColor=a2a2a2&iconColor=eefdec&autoplay=false&startAt=${startAt || ""}` },
-                    { name: "VidLink 2", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=006fee&autoplay=false&startAt=${startAt}` },
-                    { name: "VidKing", url: `https://www.vidking.net/embed/tv/${id}/${season}/${episode}?color=006fee&autoplay=false` },
-                    { name: "<Embed>", url: `https://embed.su/embed/tv/${id}/${season}/${episode}` },
+                    { name: "VidSrc FR", url: `https://vidsrc.me/embed/tv?tmdb=${id}&sea=${season}&epi=${episode}&lang=fr` },
+                    { name: "Frembed", url: `https://frembed.live/api/serie.php?id=${id}&sa=${season}&e=${episode}` },
+                    { name: "FrenchStream", url: `https://french-stream.re/recherche?s=${encodeURIComponent(title)}` },
+                    { name: "VidLink (Multi)", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=006fee&autoplay=false` },
+                    { name: "Vidsrc.to", url: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}` },
+                    { name: "Vidsrc.xyz", url: `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}` },
                     { name: "SuperEmbed", url: `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1&s=${season}&e=${episode}` },
-                    { name: "FilmKu", url: `https://filmku.stream/embed/tv/${id}/${season}/${episode}` },
-                    { name: "NontonGo", url: `https://www.nontongo.win/embed/tv/${id}/${season}/${episode}` },
-                    { name: "AutoEmbed 1", url: `https://autoembed.co/tv/tmdb/${id}/${season}/${episode}` },
-                    { name: "AutoEmbed 2", url: `https://player.autoembed.cc/embed/tv/${id}?s=${season}&e=${episode}` },
-                    { name: "2Embed", url: `https://www.2embed.cc/embed/tv/${id}?s=${season}&e=${episode}` },
-                    { name: "VidSrc 1", url: `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}` },
-                    { name: "VidSrc 2", url: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}` },
-                    { name: "VidSrc 3", url: `https://vidsrc.icu/embed/tv/${id}/${season}/${episode}` },
-                    { name: "VidSrc 4", url: `https://vidsrc.cc/v2/embed/tv/${id}/${season}-${episode}` },
-                    { name: "VidSrc 5", url: `https://vidsrc.cc/v3/embed/tv/${id}/${season}-${episode}` },
-                    { name: "MoviesAPI", url: `https://moviesapi.club/tv/${id}/${season}/${episode}` },
                 ];
             } else { // movie
                 providers = [
-                    { name: "VidLink", url: `https://vidlink.pro/movie/${id}?player=jw&primaryColor=006fee&secondaryColor=a2a2a2&iconColor=eefdec&autoplay=false&startAt=${startAt || ""}` },
-                    { name: "VidLink 2", url: `https://vidlink.pro/movie/${id}?primaryColor=006fee&autoplay=false&startAt=${startAt}` },
-                    { name: "VidKing", url: `https://www.vidking.net/embed/movie/${id}?color=006fee&autoplay=false` },
-                    { name: "<Embed>", url: `https://embed.su/embed/movie/${id}` },
+                    { name: "VidSrc FR", url: `https://vidsrc.me/embed/movie?tmdb=${id}&lang=fr` },
+                    { name: "Frembed", url: `https://frembed.live/api/film.php?id=${id}` },
+                    { name: "FrenchStream", url: `https://french-stream.re/recherche?s=${encodeURIComponent(title)}` },
+                    { name: "VidLink (Multi)", url: `https://vidlink.pro/movie/${id}?primaryColor=006fee&autoplay=false` },
+                    { name: "Vidsrc.to", url: `https://vidsrc.to/embed/movie/${id}` },
+                    { name: "Vidsrc.xyz", url: `https://vidsrc.xyz/embed/movie/${id}` },
                     { name: "SuperEmbed", url: `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1` },
-                    { name: "FilmKu", url: `https://filmku.stream/embed/${id}` },
-                    { name: "NontonGo", url: `https://www.nontongo.win/embed/movie/${id}` },
-                    { name: "AutoEmbed 1", url: `https://autoembed.co/movie/tmdb/${id}` },
-                    { name: "AutoEmbed 2", url: `https://player.autoembed.cc/embed/movie/${id}` },
-                    { name: "2Embed", url: `https://www.2embed.cc/embed/${id}` },
-                    { name: "VidSrc 1", url: `https://vidsrc.xyz/embed/movie/${id}` },
-                    { name: "VidSrc 2", url: `https://vidsrc.to/embed/movie/${id}` },
-                    { name: "VidSrc 3", url: `https://vidsrc.icu/embed/movie/${id}` },
-                    { name: "VidSrc 4", url: `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=false` },
-                    { name: "VidSrc 5", url: `https://vidsrc.cc/v3/embed/movie/${id}?autoPlay=false` },
-                    { name: "MoviesAPI", url: `https://moviesapi.club/movie/${id}` },
                 ];
             }
             

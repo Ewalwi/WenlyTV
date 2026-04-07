@@ -6,9 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModalInfo = document.querySelector('.close-modal-info');
 
     const endpoints = {
-        trending: `${base_url}/trending/tv/week?api_key=${api_key}`,
-        topRated: `${base_url}/tv/top_rated?api_key=${api_key}`,
-        airingToday: `${base_url}/tv/airing_today?api_key=${api_key}`
+        trending: `${base_url}/trending/tv/week?api_key=${api_key}&language=fr-FR`,
+        topRated: `${base_url}/tv/top_rated?api_key=${api_key}&language=fr-FR`,
+        airingToday: `${base_url}/tv/airing_today?api_key=${api_key}&language=fr-FR`
     };
 
     const selectors = {
@@ -56,27 +56,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroBackground = hero.querySelector('.hero-background');
         const heroTitle = hero.querySelector('.hero-title');
         const heroDescription = hero.querySelector('.hero-description');
-        const heroWenlyTitle = hero.querySelector('.hero-wenly-title'); // New
-        const heroFilmIcon = hero.querySelector('.hero-film-icon');     // New
-        const heroRatingSpan = hero.querySelector('.hero-rating span'); // New
-        const heroReleaseYear = hero.querySelector('.hero-release-year'); // New
-
+        const heroWenlyTitle = hero.querySelector('.hero-wenly-title');
+        const heroFilmIcon = hero.querySelector('.hero-film-icon');
+        const heroRatingSpan = hero.querySelector('.hero-rating span');
+        const heroReleaseYear = hero.querySelector('.hero-release-year');
 
         heroBackground.style.backgroundImage = `url(https://image.tmdb.org/t/p/original/${show.backdrop_path})`;
         heroTitle.textContent = show.name;
         heroDescription.textContent = show.overview;
         
-        // Update Wenly TV logo and title, if they exist
         if (heroWenlyTitle) heroWenlyTitle.textContent = "WENLY TV";
         if (heroFilmIcon) heroFilmIcon.style.display = 'inline-block';
 
-        // Update rating and release year
         if (heroRatingSpan) heroRatingSpan.textContent = (show.vote_average || 0).toFixed(1);
         if (heroReleaseYear) heroReleaseYear.textContent = new Date(show.first_air_date).getFullYear();
 
         const seeDetailsBtn = hero.querySelector('.btn-see-details');
         if (seeDetailsBtn) {
             seeDetailsBtn.href = `tv-series-details.html?id=${show.id}`;
+            seeDetailsBtn.classList.add('play-btn');
+            seeDetailsBtn.dataset.id = show.id;
+            seeDetailsBtn.dataset.type = 'tv';
+            seeDetailsBtn.dataset.title = show.name;
         }
     }
 
