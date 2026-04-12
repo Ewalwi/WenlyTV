@@ -5,7 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const myList = JSON.parse(localStorage.getItem('myList')) || [];
 
     if (myList.length === 0) {
-        container.innerHTML = '<p>Your list is empty. Add movies from the home page.</p>';
+        container.innerHTML = `
+            <div class="text-center py-12 w-full" style="grid-column: 1 / -1;">
+                <i class="fas fa-heart-broken fa-4x text-secondary mb-4" style="opacity: 0.2;"></i>
+                <p class="text-xl text-secondary mb-6">Votre liste est vide pour le moment.</p>
+                <a href="index.html" class="btn btn-primary">Découvrir du contenu</a>
+            </div>
+        `;
         return;
     }
 
@@ -16,17 +22,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const movieCard = document.createElement("div");
                 movieCard.classList.add("movie-card");
                 movieCard.id = movie.id;
+                const isReleased = (movie.vote_average || 0) > 0;
+                const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>` : '';
+
                 movieCard.innerHTML = `
                     <img src="https://image.tmdb.org/t/p/w500/${movie.poster_path}" alt="${movie.title}">
+                    <a href="movie-details.html?id=${movie.id}" class="poster-link"></a>
                     <div class="movie-card-overlay">
                         <h3>${movie.title}</h3>
                         <div class="movie-card-rating">
                             <i class="fas fa-star"></i>
-                            <span>${movie.vote_average.toFixed(1)}</span>
+                            <span>${isReleased ? movie.vote_average.toFixed(1) : 'Prochainement'}</span>
                         </div>
-                        <button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>
-                        <button class="add-to-list-btn" data-id="${movie.id}"><i class="fas fa-check"></i></button>
-                        <a href="movie-details.html?id=${movie.id}" class="more-info-btn" data-id="${movie.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>
+                        ${playBtnHTML}
                     </div>
                 `;
                 container.appendChild(movieCard);
@@ -44,24 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('click', (e) => {
-        const removeBtn = e.target.closest('.add-to-list-btn');
-        if (removeBtn) {
-            const movieIdToRemove = parseInt(removeBtn.dataset.id);
-            let myList = JSON.parse(localStorage.getItem('myList')) || [];
-            
-            myList = myList.filter(id => id !== movieIdToRemove);
-            localStorage.setItem('myList', JSON.stringify(myList));
-            
-            // Remove the movie card from the DOM
-            const movieCard = removeBtn.closest('.movie-card');
-            if (movieCard) {
-                movieCard.remove();
-            }
-
-            if (myList.length === 0) {
-                container.innerHTML = '<p>Your list is empty. Add movies from the home page.</p>';
-            }
-        }
         handlePlayClick(e); // Keep the play button functionality
     });
 

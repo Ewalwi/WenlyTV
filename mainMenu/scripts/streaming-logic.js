@@ -24,7 +24,7 @@ Ce fichier contient donc le cœur de la logique d extraction qui est fournie aux
     
     const headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
-        'Referer': 'https://vidsrc.to/' // Default referer
+        'Referer': 'https://vidlink.pro/' // Default referer
     };
 
     // =====================================================================================

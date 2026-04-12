@@ -256,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
             window.wenlyAnalytics.track('play_video', { id, type, title, season, episode });
         }
 
-        showIntroAnimation(() => {
+        const startPlayback = () => {
             try {
                 const watchHistory = JSON.parse(localStorage.getItem('wenlyWatchHistory') || '[]');
                 const watchRecord = { id, type, title, watchedAt: new Date().toISOString() };
@@ -274,19 +274,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (type === 'tv') {
                 providers = [
-                    { name: "Source Française 1 (VF)", url: `https://frembed.live/api/serie.php?id=${id}&sa=${season}&e=${episode}` },
-                    { name: "Source Française 2 (VF)", url: `https://vidsrc.me/embed/tv?tmdb=${id}&sea=${season}&epi=${episode}&lang=fr` },
-                    { name: "Multi-Audio (VF/VOST)", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=006fee` },
-                    { name: "Serveur Delta", url: `https://vidsrc.to/embed/tv/${id}/${season}/${episode}` },
-                    { name: "Serveur Gamma", url: `https://embed.su/embed/tv/${id}/${season}/${episode}` }
+                    { name: "VidLink (Sans Pub)", url: `https://vidlink.pro/tv/${id}/${season}/${episode}?primaryColor=006fee` },
+                    { name: "Vidsrc.pro (Fluide)", url: `https://vidsrc.pro/embed/tv/${id}/${season}/${episode}` },
+                    { name: "Vidsrc.cc (Stable)", url: `https://vidsrc.cc/v2/embed/tv/${id}/${season}/${episode}` },
+                    { name: "AutoEmbed (Propre)", url: `https://player.autoembed.to/tv/${id}/${season}/${episode}` },
+                    { name: "Source Française (VF)", url: `https://frembed.live/api/serie.php?id=${id}&sa=${season}&e=${episode}` }
                 ];
             } else { // movie
                 providers = [
-                    { name: "Source Française 1 (VF)", url: `https://frembed.live/api/film.php?id=${id}` },
-                    { name: "Source Française 2 (VF)", url: `https://vidsrc.me/embed/movie?tmdb=${id}&lang=fr` },
-                    { name: "Multi-Audio (VF/VOST)", url: `https://vidlink.pro/movie/${id}?primaryColor=006fee` },
-                    { name: "Serveur Delta", url: `https://vidsrc.to/embed/movie/${id}` },
-                    { name: "Serveur Gamma", url: `https://vidsrc.xyz/embed/movie/${id}` }
+                    { name: "VidLink (Sans Pub)", url: `https://vidlink.pro/movie/${id}?primaryColor=006fee` },
+                    { name: "Vidsrc.pro (Fluide)", url: `https://vidsrc.pro/embed/movie/${id}` },
+                    { name: "Vidsrc.cc (Stable)", url: `https://vidsrc.cc/v2/embed/movie/${id}` },
+                    { name: "AutoEmbed (Propre)", url: `https://player.autoembed.to/movie/${id}` },
+                    { name: "Source Française (VF)", url: `https://frembed.live/api/film.php?id=${id}` }
                 ];
             }
             
@@ -298,7 +298,17 @@ document.addEventListener("DOMContentLoaded", () => {
             loadVideoSource(id, type, season, episode);
 
             videoModal.classList.add("active");
-        });
+        };
+
+        const hasSeenIntro = localStorage.getItem('wenlyIntroSeen');
+        if (!hasSeenIntro) {
+            showIntroAnimation(() => {
+                localStorage.setItem('wenlyIntroSeen', 'true');
+                startPlayback();
+            });
+        } else {
+            startPlayback();
+        }
     }
 
     function closeVideoModal() {

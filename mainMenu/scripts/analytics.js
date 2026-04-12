@@ -59,14 +59,19 @@
      * Shows the identity modal if name is unknown.
      */
     function ensureUserIdentity() {
-        return new Promise((resolve) => {
-            const savedName = localStorage.getItem('wenly_user_name');
-            if (savedName) {
-                resolve(savedName);
-                return;
-            }
+        // Try to get name from storage (priority to localStorage)
+        let savedName = localStorage.getItem('wenly_user_name') || sessionStorage.getItem('wenly_user_name');
+        
+        if (savedName && savedName.trim().length >= 2) {
+            // Sync to both if found in one
+            if (!localStorage.getItem('wenly_user_name')) localStorage.setItem('wenly_user_name', savedName);
+            if (!sessionStorage.getItem('wenly_user_name')) sessionStorage.setItem('wenly_user_name', savedName);
+            return Promise.resolve(savedName);
+        }
 
-            // Create Modal
+        return new Promise((resolve) => {
+            if (document.querySelector('.wenly-identity-overlay')) return;
+
             const overlay = document.createElement('div');
             overlay.className = 'wenly-identity-overlay';
             overlay.innerHTML = `
@@ -82,16 +87,27 @@
             const input = overlay.querySelector('.wenly-identity-input');
             const btn = overlay.querySelector('.wenly-identity-btn');
 
+            input.focus();
+
             input.addEventListener('input', () => {
                 btn.disabled = input.value.trim().length < 2;
             });
 
             btn.addEventListener('click', () => {
                 const name = input.value.trim();
-                localStorage.setItem('wenly_user_name', name);
-                overlay.remove();
-                resolve(name);
-                trackEvent('identity_set', { name: name });
+                if (name.length >= 2) {
+                    localStorage.setItem('wenly_user_name', name);
+                    sessionStorage.setItem('wenly_user_name', name);
+                    overlay.remove();
+                    resolve(name);
+                    trackEvent('identity_set', { name: name });
+                }
+            });
+
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !btn.disabled) {
+                    btn.click();
+                }
             });
         });
     }
@@ -170,15 +186,20 @@
 
     // --- Main ---
     document.addEventListener('DOMContentLoaded', async () => {
+        // Immediate identity check
+        const initialName = localStorage.getItem('wenly_user_name');
+        if (!initialName || initialName.trim().length < 2) {
+            await ensureUserIdentity();
+        }
+        
         await fetchIP();
-        await ensureUserIdentity();
         trackEvent('page_view');
         
         // Dynamic listeners for buttons
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('.btn-play, .play-btn');
             if (btn) {
-                // Tracking is handled by videoplayer.js calling window.wenlyAnalytics.track
+                // Tracking can be added here if needed
             }
         });
     });

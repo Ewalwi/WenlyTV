@@ -22,22 +22,26 @@ document.addEventListener('DOMContentLoaded', () => {
         let url;
         let isGenreSearch = currentFilter.startsWith('genre-');
 
-        if (isGenreSearch) {
+            if (isGenreSearch) {
             const genreId = currentFilter.split('-')[1];
             const genreName = document.querySelector(`[data-filter="${currentFilter}"]`).textContent;
-            resultsTitle.textContent = `Discover: ${genreName}`;
-            url = `${base_url}/discover/movie?api_key=${api_key}&with_genres=${genreId}&sort_by=popularity.desc`;
+            resultsTitle.innerHTML = `<i class="fas fa-magic text-red"></i> Explorer : ${genreName}`;
+            url = `${base_url}/discover/movie?api_key=${api_key}&with_genres=${genreId}&sort_by=popularity.desc&language=fr-FR`;
         } else {
-            // Existing search logic
             if (!query) {
-                container.innerHTML = '<p class="text-secondary" style="text-align: center; padding: 2rem;">Please enter a search term.</p>';
-                resultsTitle.textContent = "Search Results";
+                container.innerHTML = `
+                    <div class="text-center py-12 w-full" style="grid-column: 1 / -1;">
+                        <i class="fas fa-search fa-4x text-secondary mb-4" style="opacity: 0.2;"></i>
+                        <p class="text-xl text-secondary">Commencez à taper pour rechercher un film ou une série...</p>
+                    </div>
+                `;
+                resultsTitle.textContent = "";
                 return;
             }
-            resultsTitle.textContent = `Search Results for "${query}"`;
-            url = `${base_url}/search/multi?api_key=${api_key}&query=${query}`;
+            resultsTitle.innerHTML = `<i class="fas fa-search text-red"></i> Résultats pour "${query}"`;
+            url = `${base_url}/search/multi?api_key=${api_key}&query=${query}&language=fr-FR`;
             if (currentFilter !== 'all') {
-                url = `${base_url}/search/${currentFilter}?api_key=${api_key}&query=${query}`;
+                url = `${base_url}/search/${currentFilter}?api_key=${api_key}&query=${query}&language=fr-FR`;
             }
         }
 
@@ -46,7 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 container.innerHTML = "";
                 if (data.results.length === 0) {
-                    container.innerHTML = '<p class="text-secondary" style="text-align: center; padding: 2rem;">No results found.</p>';
+                    container.innerHTML = `
+                        <div class="text-center py-12 w-full" style="grid-column: 1 / -1;">
+                            <i class="fas fa-frown fa-4x text-secondary mb-4" style="opacity: 0.2;"></i>
+                            <p class="text-xl text-secondary">Aucun résultat trouvé pour votre recherche.</p>
+                        </div>
+                    `;
                     return;
                 }
                 data.results.forEach(item => {
@@ -60,23 +69,20 @@ document.addEventListener('DOMContentLoaded', () => {
                         card.id = item.id;
                         card.dataset.type = itemType;
 
-                        let moreInfoBtnHTML = '';
-                        if (itemType === 'movie') {
-                            moreInfoBtnHTML = `<a href="movie-details.html?id=${item.id}" class="more-info-btn" data-id="${item.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>`;
-                        } else if (itemType === 'tv') {
-                            moreInfoBtnHTML = `<a href="tv-series-details.html?id=${item.id}" class="more-info-btn" data-id="${item.id}" data-type="tv"><i class="fas fa-info-circle"></i></a>`;
-                        }
+                        const detailUrl = itemType === 'movie' ? `movie-details.html?id=${item.id}` : `tv-series-details.html?id=${item.id}`;
+                        const isReleased = (item.vote_average || 0) > 0;
+                        const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${item.id}" data-type="${itemType}" data-title="${item.title || item.name}"><i class="fas fa-play"></i></button>` : '';
 
                         card.innerHTML = `
                             <img src="https://image.tmdb.org/t/p/w500/${item.poster_path}" alt="${item.title || item.name}">
+                            <a href="${detailUrl}" class="poster-link"></a>
                             <div class="movie-card-overlay">
                                 <h3>${item.title || item.name}</h3>
                                 <div class="movie-card-rating">
                                     <i class="fas fa-star"></i>
-                                    <span>${(item.vote_average || 0).toFixed(1)}</span>
+                                    <span>${isReleased ? (item.vote_average || 0).toFixed(1) : 'Prochainement'}</span>
                                 </div>
-                                <button class="play-btn" data-id="${item.id}" data-type="${itemType}" data-title="${item.title || item.name}"><i class="fas fa-play"></i></button>
-                                ${moreInfoBtnHTML}
+                                ${playBtnHTML}
                             </div>
                         `;
                         container.appendChild(card);

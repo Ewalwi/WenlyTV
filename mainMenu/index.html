@@ -1,215 +1,274 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
+<html lang="fr">
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="icon"
-      href="../ressources/Wenly TV_logo.png"
-      type="image/x-icon"
-    />
-    <title>Wenly TV - Your free streaming site</title>
+    <link rel="icon" href="../ressources/Wenly TV_logo.png" type="image/x-icon" />
+    <title>Wenly TV — Votre expérience cinéma gratuite</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="intro.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="manifest" href="/manifest.json">
     <script defer src="/_vercel/insights/script.js"></script>
-  </head>
-  <body>
-    <!-- Sidebar Navigation -->
-    <header class="header glass">
-        <a href="index.html" class="logo-container" style="text-decoration: none;">
-            <img src="../ressources/Wenly TV_logo.png" class="logo" alt="Wenly TV Logo" style="width: 32px; height: 32px;"/>
-            <span style="font-size: 1.75rem; font-weight: bold; color: var(--text-primary); margin-left: 0.75rem; ;">WENLY<span style="color: rgb(255, 35, 35);">TV</span></span>
+</head>
+<body>
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="header" id="header">
+        <a href="index.html" class="logo-container">
+            <img src="../ressources/Wenly TV_logo.png" class="logo" alt="Wenly TV" />
+            <span class="logo-text">WENLY<span>TV</span></span>
         </a>
         <nav class="nav-primary">
-            <a href="index.html" class="nav-item active">Home</a>
-            <a href="movies.html" class="nav-item">Movies</a>
+            <a href="index.html"   class="nav-item active">Accueil</a>
+            <a href="movies.html"  class="nav-item">Films</a>
             <a href="tv-shows.html" class="nav-item">Séries</a>
-            <a href="my-list.html" class="nav-item">My List</a>
+            <a href="my-list.html" class="nav-item">Ma Liste</a>
         </nav>
-        <button class="burger-menu" aria-label="Toggle navigation">
-            <i class="fas fa-bars"></i>
-        </button>
+        <button class="burger-menu" id="burgerBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
         <div class="nav-secondary">
-            <a href="search.html" class="nav-item"><i class="fas fa-search"></i></a>
-            <a href="stats.html" class="nav-item"><i class="fas fa-chart-line"></i></a>
+            <a href="search.html" class="nav-item" title="Recherche"><i class="fas fa-search"></i></a>
+            <a href="stats.html"  class="nav-item" title="Statistiques"><i class="fas fa-chart-line"></i></a>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero" id="hero">
-            <div class="hero-background">
-                <!-- Background image or video will be set here via CSS -->
-            </div>
-            <div class="hero-content">
-                <div class="hero-logo-container">
-                    <i class="fas fa-film hero-film-icon"></i>
-                    <h1 class="hero-wenly-title">WENLY TV</h1>
-                </div>
-                <h2 class="hero-title">Dune: Part Two</h2>
-                <div class="hero-meta-info">
-                  <div class="hero-rating">
-                    <i class="fas fa-star hero-star-icon"></i>
-                    <span>8.5</span>
-                  </div>
-                  <span>•</span>
-                  <span class="hero-release-year">2024</span>
-                </div>
-                <p class="hero-description">Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family.</p>
-                <div class="hero-buttons">
-                    <button class="btn btn-primary btn-play"><i class="fas fa-play"></i> Play</button>
-                    <button class="btn btn-secondary btn-more-info"><i class="fas fa-info-circle"></i> More Info</button>
-                </div>
-            </div>
-            <div class="scroll-indicator">
-              <div class="scroll-wheel"></div>
-            </div>
-        </section>
+    <!-- Mobile nav -->
+    <nav class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-close" id="mobileNavClose"><i class="fas fa-times"></i></button>
+        <a href="index.html"    class="nav-item active">Accueil</a>
+        <a href="movies.html"   class="nav-item">Films</a>
+        <a href="tv-shows.html" class="nav-item">Séries</a>
+        <a href="my-list.html"  class="nav-item">Ma Liste</a>
+        <a href="search.html"   class="nav-item">Recherche</a>
+        <a href="stats.html"    class="nav-item">Stats</a>
+    </nav>
 
-        <!-- Quick Search -->
-        <section class="search-section" style="padding-top: 1rem; padding-bottom: 1rem;">
-            <div class="search-bar-full-width">
-                <i class="fas fa-search search-icon"></i>
+    <!-- ═══ HERO ═══ -->
+    <section class="hero" id="hero">
+        <div class="hero-background" id="heroBg"></div>
+
+        <div class="hero-content" id="heroContent">
+            <div class="hero-eyebrow">
+                <span class="hero-eyebrow-badge">Tendance</span>
+                <span class="hero-eyebrow-label">WENLY TV</span>
+            </div>
+            <h2 class="hero-title skeleton-loader" id="heroTitle" style="min-width:280px;height:1.1em;border-radius:6px;"></h2>
+            <div class="hero-meta" id="heroMeta">
+                <span class="hero-meta-item rating skeleton-loader" style="width:60px;height:1em;border-radius:4px;"></span>
+                <span class="hero-meta-sep">·</span>
+                <span class="hero-meta-item skeleton-loader" style="width:50px;height:1em;border-radius:4px;"></span>
+            </div>
+            <p class="hero-description skeleton-loader" id="heroDesc" style="height:4.5em;border-radius:6px;"></p>
+            <div class="hero-actions">
+                <button class="btn btn-play-hero btn-play" id="heroPlay" disabled>
+                    <i class="fas fa-play"></i> Regarder
+                </button>
+                <button class="btn btn-info btn-more-info" id="heroInfo" disabled>
+                    <i class="fas fa-info-circle"></i> Plus d'infos
+                </button>
+            </div>
+        </div>
+
+        <div class="scroll-hint">
+            <div class="scroll-hint-line"></div>
+            <span class="scroll-hint-text">Défiler</span>
+        </div>
+    </section>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main-content">
+
+        <!-- Quick search -->
+        <div class="quick-search-section">
+            <div class="quick-search-wrap">
+                <i class="fas fa-search"></i>
                 <input type="text" id="home-search-input" placeholder="Recherche rapide...">
             </div>
-        </section>
+        </div>
 
-        <!-- Content Rows -->
+        <!-- Content rows -->
         <section class="content-rows">
+
+            <!-- Continuer -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-history text-red"></i> Continuer à regarder</h2>
-                <div class="media-scroller" id="continue-watching-scroller">
-                    <!-- Watched items will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-history"></i> Continuer à regarder</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller" id="continue-watching-scroller"></div>
                 </div>
             </div>
+
+            <!-- Tendances -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-fire text-red"></i> Tendances</h2>
-                <div class="media-scroller">
-                    <!-- Movie/TV posters will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-fire"></i> Tendances</h2>
+                    <a href="movies.html" class="row-see-all">Voir tout <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
+
+            <!-- Nouveautés -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-plus-square text-red"></i> Nouveautés</h2>
-                <div class="media-scroller">
-                    <!-- Movie/TV posters will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-bolt"></i> Nouveautés</h2>
+                    <a href="movies.html" class="row-see-all">Voir tout <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
-             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-globe text-red"></i> Cinéma Français</h2>
-                <div class="media-scroller" id="french-cinema-scroller">
-                    <!-- French movies will be dynamically loaded here -->
-                </div>
-            </div>
-             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-magic text-red"></i> Sci-Fi & Fantastique</h2>
-                <div class="media-scroller">
-                    <!-- Movie/TV posters will be dynamically loaded here -->
-                </div>
-            </div>
+
+            <!-- Cinéma Français -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-fist-raised text-red"></i> Action</h2>
-                <div class="media-scroller">
-                    <!-- Action movies will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-globe"></i> Cinéma Français</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller" id="french-cinema-scroller"></div>
                 </div>
             </div>
+
+            <!-- Sci-Fi -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-laugh-squint text-red"></i> Comédie</h2>
-                <div class="media-scroller">
-                    <!-- Comedy movies will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-rocket"></i> Sci-Fi &amp; Fantastique</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
+
+            <!-- Action -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-ghost text-red"></i> Horreur</h2>
-                <div class="media-scroller">
-                    <!-- Horror movies will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-fist-raised"></i> Action</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
+
+            <!-- Comédie -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-theater-masks text-red"></i> Drame</h2>
-                <div class="media-scroller">
-                    <!-- Drama movies will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-laugh-squint"></i> Comédie</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
+
+            <!-- Horreur -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-bolt text-red"></i> Thriller</h2>
-                <div class="media-scroller">
-                    <!-- Thriller movies will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-ghost"></i> Horreur</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
+
+            <!-- Drame -->
             <div class="content-row">
-                <h2 class="row-title"><i class="fas fa-star text-red"></i> Recommandé pour vous</h2>
-                <div class="media-scroller" id="recommended-scroller">
-                    <!-- Recommended movies will be dynamically loaded here -->
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-theater-masks"></i> Drame</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
                 </div>
             </div>
+
+            <!-- Thriller -->
+            <div class="content-row">
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-user-secret"></i> Thriller</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller"></div>
+                </div>
+            </div>
+
+            <!-- Recommandés -->
+            <div class="content-row">
+                <div class="row-header">
+                    <h2 class="row-title"><i class="fas fa-star"></i> Recommandés pour vous</h2>
+                </div>
+                <div class="scroller-container">
+                    <div class="media-scroller" id="recommended-scroller"></div>
+                </div>
+            </div>
+
         </section>
     </main>
 
-    <!-- More Info Modal -->
+    <!-- ═══ INFO MODAL ═══ -->
     <div class="info-modal" id="infoModal">
         <div class="info-modal-content">
-            <button class="close-modal-info">&times;</button>
+            <button class="close-modal-info" id="closeInfoModal"><i class="fas fa-times"></i></button>
             <div id="modal-content-details"></div>
         </div>
     </div>
-    
-    <!-- Video Modal -->
+
+    <!-- ═══ VIDEO MODAL ═══ -->
     <div class="video-modal" id="videoModal">
-      <div class="video-modal-header">
-        <button class="close-modal"><i class="fas fa-arrow-left"></i> Retour</button>
-        <div class="video-modal-title-info">
-          <h1 class="video-title">Loading...</h1>
-          <p class="video-provider-info">Provider: Auto</p>
+        <div class="video-modal-header">
+            <button class="close-modal"><i class="fas fa-arrow-left"></i> Retour</button>
+            <div class="video-modal-title-info">
+                <h1 class="video-title">Chargement...</h1>
+                <p class="video-provider-info">Source : Auto</p>
+            </div>
+            <button class="switch-provider-btn">Changer de source</button>
         </div>
-        <button class="switch-provider-btn btn-secondary">Changer de provider</button>
-      </div>
-      <div class="video-container">
-        <div class="video-modal-spinner skeleton-loader" style="width: 80%; height: 80%; position: absolute; top: 10%; left: 10%;"></div>
-        <div class="video-player" id="videoPlayer"></div>
-      </div>
-      <!-- Provider Alert -->
-      <div class="provider-alert" id="providerAlert">
-        <div class="provider-alert-header">
-          <h4><i class="fas fa-exclamation-triangle"></i>Avertissement</h4>
-          <button class="provider-alert-close" id="providerAlertClose">&times;</button>
+        <div class="video-container">
+            <div class="video-modal-spinner skeleton-loader" style="position:absolute;inset:0;border-radius:0;"></div>
+            <div class="video-player" id="videoPlayer"></div>
         </div>
-        <p>Attention : Les services de streaming externes peuvent afficher des publicités, y compris du contenu +18. Des pop-ups inattendues sont susceptibles d'apparaître et peuvent être des tentatives d'arnaque (scams). </p>
-        <p>Il est parfois nécessaire de cliquer plusieurs fois sur le bouton "Lecture" pour démarrer le visionnage, en raison de ces publicités.</p>
-        <p>Veuillez noter que seule la plateforme <strong>Wenly TV</strong> constitue une zone sécurisée. Toute autre page qui s'ouvre est potentiellement frauduleuse.</p>
-        <p>Nous nous excusons pour ces désagréments et nous nous engageons à résoudre ces problèmes de sécurité et de publicités indésirables au plus vite.</p>
-      </div>
+        <div class="provider-alert" id="providerAlert">
+            <div class="provider-alert-header">
+                <h4><i class="fas fa-exclamation-triangle"></i> Avertissement</h4>
+                <button class="provider-alert-close" id="providerAlertClose"><i class="fas fa-times"></i></button>
+            </div>
+            <p>Les sources externes peuvent afficher des publicités, y compris du contenu +18. Des pop-ups peuvent apparaître — ce sont souvent des tentatives d'arnaque.</p>
+            <p>Seule la plateforme <strong>Wenly TV</strong> est sécurisée. Fermez immédiatement tout onglet ou fenêtre inattendue.</p>
+        </div>
     </div>
 
-    <!-- Footer -->
+    <!-- ═══ FOOTER ═══ -->
     <footer class="footer">
         <div class="footer-content">
-            <p>&copy; 2025 Wenly TV. All rights reserved.</p>
+            <div>
+                <div class="footer-logo">WENLY<span>TV</span></div>
+                <p class="footer-copy" style="margin-top:0.35rem;">&copy; 2025 Wenly TV. Tous droits réservés.</p>
+            </div>
             <div class="footer-links">
-                <a href="#">Terms of Service</a>
-                <a href="#">Privacy Policy</a>
-                <a href="#">Help Center</a>
+                <a href="#">Conditions</a>
+                <a href="#">Confidentialité</a>
+                <a href="#">Aide</a>
             </div>
         </div>
     </footer>
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/cheerio@1.0.0-rc.12/lib/index.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="./scripts/script.js"></script>
     <script src="./scripts/videoplayer.js"></script>
     <script src="./scripts/analytics.js" defer></script>
     <script>
+        // Header scroll
+        window.addEventListener('scroll', () => {
+            document.getElementById('header').classList.toggle('scrolled', window.scrollY > 60);
+        });
+        // Burger
+        document.getElementById('burgerBtn').addEventListener('click', () => document.getElementById('mobileNav').classList.add('open'));
+        document.getElementById('mobileNavClose').addEventListener('click', () => document.getElementById('mobileNav').classList.remove('open'));
+        // Service Worker
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('Service Worker: Registered'))
-                    .catch(err => console.error(`Service Worker: Error: ${err}`));
-            });
+            window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
         }
     </script>
-  </body>
+</body>
 </html>

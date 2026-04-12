@@ -71,63 +71,46 @@ document.addEventListener('DOMContentLoaded', () => {
             yearlyContent[year] = (yearlyContent[year] || 0) + 1;
         });
 
-        const topRated = [...validFavorites].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)).slice(0, 5);
-
-        const stats = { totalWatched, totalFavorites, moviesCount, seriesCount, totalHours, totalDays, avgRating, topGenres, yearlyContent, topRated };
+        const stats = { totalWatched, totalFavorites, moviesCount, seriesCount, totalHours, totalDays, avgRating, topGenres, topRated };
 
         renderPage(stats);
 
-        loadingSpinner.style.display = 'none';
+        if (loadingSpinner) loadingSpinner.style.display = 'none';
         statsContent.style.display = 'block';
     };
 
     const renderPage = (stats) => {
         const statsGrid = document.querySelector('.stats-grid');
         statsGrid.innerHTML = `
-            <div class="stat-card-sm glass"><h3>Contenus Regardés</h3><p class="stat-value">${stats.totalWatched}</p><p class="stat-subtitle">Films & Séries</p></div>
-            <div class="stat-card-sm glass"><h3>Temps de Visionnage</h3><p class="stat-value">${stats.totalHours}h</p><p class="stat-subtitle">Soit ${stats.totalDays} jours</p></div>
-            <div class="stat-card-sm glass"><h3>Favoris</h3><p class="stat-value">${stats.totalFavorites}</p><p class="stat-subtitle">${stats.moviesCount} films • ${stats.seriesCount} séries</p></div>
-            <div class="stat-card-sm glass"><h3>Note Moyenne</h3><p class="stat-value">${stats.avgRating}</p><p class="stat-subtitle">De vos favoris</p></div>
+            <div class="stat-card-sm glass"><h3>Vus</h3><p class="stat-value">${stats.totalWatched}</p><p class="stat-subtitle">Films & Séries</p></div>
+            <div class="stat-card-sm glass"><h3>Temps</h3><p class="stat-value">${stats.totalHours}h</p><p class="stat-subtitle">${stats.totalDays} jours cumulés</p></div>
+            <div class="stat-card-sm glass"><h3>Favoris</h3><p class="stat-value">${stats.totalFavorites}</p><p class="stat-subtitle">${stats.moviesCount} F • ${stats.seriesCount} S</p></div>
+            <div class="stat-card-sm glass"><h3>Goût</h3><p class="stat-value">${stats.avgRating}</p><p class="stat-subtitle">Note moyenne</p></div>
         `;
 
         const topGenresContainer = document.getElementById('top-genres-container');
         topGenresContainer.innerHTML = stats.topGenres.length > 0 ? stats.topGenres.map(([genre, count], index) => {
             const percentage = (count / stats.topGenres[0][1]) * 100;
             return `
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center">
-                        <div class="flex items-center"><span class="text-xl font-bold text-red" style="margin-right: 0.75rem;">#${index + 1}</span><span class="font-semibold">${genre}</span></div>
+                <div class="progress-item">
+                    <div class="progress-info">
+                        <div class="flex items-center"><span class="text-red font-bold" style="margin-right: 0.75rem;">0${index + 1}</span><span>${genre}</span></div>
                         <span class="text-secondary">${count} favoris</span>
                     </div>
                     <div class="progress-bar-container"><div class="progress-bar-fill" style="width: ${percentage}%;"></div></div>
                 </div>`;
         }).join('') : '<p class="text-secondary">Ajoutez des favoris pour voir vos genres préférés.</p>';
         
-        const yearlyActivityContainer = document.getElementById('yearly-activity-container');
-        const years = Object.keys(stats.yearlyContent).sort((a,b) => b-a);
-        const maxYearlyWatches = Math.max(...Object.values(stats.yearlyContent));
-        yearlyActivityContainer.innerHTML = years.map(year => {
-            const count = stats.yearlyContent[year];
-            const percentage = (count / maxYearlyWatches) * 100 || 0;
-            return `
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center"><span class="font-semibold">${year}</span><span class="text-secondary">${count} contenus</span></div>
-                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: ${percentage}%;"></div></div>
-                </div>`;
-        }).join('');
-
         if (stats.topRated.length > 0) {
             document.getElementById('top-rated-section').style.display = 'block';
             const topRatedContainer = document.getElementById('top-rated-container');
             topRatedContainer.innerHTML = stats.topRated.map((item, index) => `
                 <a href="${item.media_type === 'tv' ? 'tv-series-details.html' : 'movie-details.html'}?id=${item.id}" class="top-rated-item">
-                    <div class="relative">
-                        <img src="${item.poster_path ? TMDB_POSTER_BASE + item.poster_path : '../ressources/Wenly TV_logo.png'}" alt="${item.title || item.name}" />
-                        <div class="top-rated-overlay"></div>
-                        <div class="top-rated-rank">#${index + 1}</div>
-                        <div class="top-rated-info">
-                            <p>${item.title || item.name}</p>
-                            <div class="rating"><i class="fas fa-star"></i><span>${(item.vote_average || 0).toFixed(1)}</span></div>
+                    <img src="${item.poster_path ? TMDB_POSTER_BASE + item.poster_path : '../ressources/Wenly TV_logo.png'}" alt="${item.title || item.name}" />
+                    <div class="movie-card-overlay" style="opacity: 1; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                        <div class="movie-card-rating">
+                            <i class="fas fa-star"></i>
+                            <span>${(item.vote_average || 0).toFixed(1)}</span>
                         </div>
                     </div>
                 </a>
@@ -143,14 +126,15 @@ document.addEventListener('DOMContentLoaded', () => {
             { title: 'Addict Séries', req: 5, icon: '📺', desc: '5 séries en favoris', unlocked: stats.seriesCount >= 5 },
         ];
         const achievementsContainer = document.getElementById('achievements-container');
-        achievementsContainer.innerHTML = achievements.map(ach => `
-            <div class="achievement-card ${ach.unlocked ? 'unlocked' : ''}">
-                <div class="icon">${ach.icon}</div>
-                <h3>${ach.title}</h3>
-                <p>${ach.desc}</p>
-                ${ach.unlocked ? '<div class="status">✓ Débloqué</div>' : ''}
-            </div>
-        `).join('');
+        if (achievementsContainer) {
+            achievementsContainer.innerHTML = achievements.map(ach => `
+                <div class="achievement-card ${ach.unlocked ? 'unlocked' : ''}">
+                    <div class="icon">${ach.icon}</div>
+                    <h3>${ach.title}</h3>
+                    <p>${ach.desc}</p>
+                </div>
+            `).join('');
+        }
     };
 
     calculateAndRenderStats();

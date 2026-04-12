@@ -33,16 +33,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     const movieCard = document.createElement("div");
                     movieCard.classList.add("movie-card");
                     movieCard.id = movie.id;
+                    const isReleased = movie.vote_average > 0;
+                    const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>` : '';
+
                     movieCard.innerHTML = `
                         <img src="https://image.tmdb.org/t/p/w500/${movie.poster_path}" alt="${movie.title}">
+                        <a href="movie-details.html?id=${movie.id}" class="poster-link"></a>
                         <div class="movie-card-overlay">
                             <h3>${movie.title}</h3>
                             <div class="movie-card-rating">
                                 <i class="fas fa-star"></i>
-                                <span>${(movie.vote_average || 0).toFixed(1)}</span>
+                                <span>${isReleased ? (movie.vote_average || 0).toFixed(1) : 'Prochainement'}</span>
                             </div>
-                            <button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>
-                            <a href="movie-details.html?id=${movie.id}" class="more-info-btn" data-id="${movie.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>
+                            ${playBtnHTML}
                         </div>
                     `;
                     const endpoints = {
@@ -56,22 +59,43 @@ document.addEventListener('DOMContentLoaded', () => {
                         const heroBackground = hero.querySelector('.hero-background');
                         const heroTitle = hero.querySelector('.hero-title');
                         const heroDescription = hero.querySelector('.hero-description');
-                        const heroWenlyTitle = hero.querySelector('.hero-wenly-title');
-                        const heroFilmIcon = hero.querySelector('.hero-film-icon');
+                        const heroRating = hero.querySelector('.hero-rating');
                         const heroRatingSpan = hero.querySelector('.hero-rating span');
                         const heroReleaseYear = hero.querySelector('.hero-release-year');
+                        const seeDetailsBtn = hero.querySelector('.btn-see-details');
+
+                        // Remove skeletons
+                        hero.classList.remove('skeleton-loader');
+                        heroTitle.classList.remove('skeleton-loader');
+                        heroTitle.style.height = 'auto';
+                        heroTitle.style.minWidth = '0';
+                        
+                        if (heroRating) {
+                            heroRating.classList.remove('skeleton-loader');
+                            heroRating.style.height = 'auto';
+                            heroRating.style.width = 'auto';
+                        }
+                        
+                        if (heroReleaseYear) {
+                            heroReleaseYear.classList.remove('skeleton-loader');
+                            heroReleaseYear.style.height = 'auto';
+                            heroReleaseYear.style.width = 'auto';
+                        }
+
+                        if (heroDescription) {
+                            heroDescription.classList.remove('skeleton-loader');
+                            heroDescription.style.height = 'auto';
+                        }
+
+                        if (seeDetailsBtn) seeDetailsBtn.removeAttribute('disabled');
 
                         heroBackground.style.backgroundImage = `url(https://image.tmdb.org/t/p/original/${movie.backdrop_path})`;
                         heroTitle.textContent = movie.title;
                         heroDescription.textContent = movie.overview;
 
-                        if (heroWenlyTitle) heroWenlyTitle.textContent = "WENLY TV";
-                        if (heroFilmIcon) heroFilmIcon.style.display = 'inline-block';
-
                         if (heroRatingSpan) heroRatingSpan.textContent = (movie.vote_average || 0).toFixed(1);
                         if (heroReleaseYear) heroReleaseYear.textContent = new Date(movie.release_date).getFullYear();
 
-                        const seeDetailsBtn = hero.querySelector('.btn-see-details');
                         if (seeDetailsBtn) {
                             seeDetailsBtn.href = `movie-details.html?id=${movie.id}`;
                             // Also enable direct play for hero

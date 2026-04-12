@@ -123,17 +123,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const isAdded = myList.includes(movie.id);
             const iconClass = isAdded ? 'fa-check' : 'fa-plus';
 
+            const isReleased = movie.vote_average > 0;
+            const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>` : '';
+
             movieCard.innerHTML = `
                 <img src="https://image.tmdb.org/t/p/w500/${movie.poster_path}" alt="${movie.title}">
+                <a href="movie-details.html?id=${movie.id}" class="poster-link"></a>
                 <div class="movie-card-overlay">
                     <h3>${movie.title}</h3>
                     <div class="movie-card-rating">
                         <i class="fas fa-star"></i>
-                        <span>${movie.vote_average.toFixed(1)}</span>
+                        <span>${isReleased ? movie.vote_average.toFixed(1) : 'Prochainement'}</span>
                     </div>
-                    <button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>
-                    <button class="add-to-list-btn" data-id="${movie.id}"><i class="fas ${iconClass}"></i></button>
-                    <a href="movie-details.html?id=${movie.id}" class="more-info-btn" data-id="${movie.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>
+                    ${playBtnHTML}
                 </div>
             `;
             container.appendChild(movieCard);
@@ -176,17 +178,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const detailPageUrl = historyItem.type === 'movie' ? `movie-details.html?id=${itemDetails.id}` : `tv-series-details.html?id=${itemDetails.id}`;
 
+                const isReleased = (itemDetails.vote_average || 0) > 0;
+                const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${historyItem.id}" data-type="${historyItem.type}" data-title="${itemDetails.title || itemDetails.name}"><i class="fas fa-play"></i></button>` : '';
+
                 itemCard.innerHTML = `
                     <img src="https://image.tmdb.org/t/p/w500/${itemDetails.poster_path}" alt="${itemDetails.title || itemDetails.name}">
+                    <a href="${detailPageUrl}" class="poster-link"></a>
                     <div class="movie-card-overlay">
                         <h3>${itemDetails.title || itemDetails.name}</h3>
                         <div class="movie-card-rating">
                             <i class="fas fa-star"></i>
-                            <span>${(itemDetails.vote_average || 0).toFixed(1)}</span>
+                            <span>${isReleased ? (itemDetails.vote_average || 0).toFixed(1) : 'Prochainement'}</span>
                         </div>
-                        <button class="play-btn" data-id="${historyItem.id}" data-type="${historyItem.type}" data-title="${itemDetails.title || itemDetails.name}"><i class="fas fa-play"></i></button>
-                        <button class="add-to-list-btn" data-id="${itemDetails.id}"><i class="fas ${iconClass}"></i></button>
-                        <a href="${detailPageUrl}" class="more-info-btn" data-id="${itemDetails.id}" data-type="${historyItem.type}"><i class="fas fa-info-circle"></i></a>
+                        ${playBtnHTML}
                     </div>
                 `;
                 container.appendChild(itemCard);
@@ -254,17 +258,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isAdded = myList.includes(movie.id);
                     const iconClass = isAdded ? 'fa-check' : 'fa-plus';
 
+                    const isReleased = movie.vote_average > 0;
+                    const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>` : '';
+
                     movieCard.innerHTML = `
                         <img src="https://image.tmdb.org/t/p/w500/${movie.poster_path}" alt="${movie.title}">
+                        <a href="movie-details.html?id=${movie.id}" class="poster-link"></a>
                         <div class="movie-card-overlay">
                             <h3>${movie.title}</h3>
                             <div class="movie-card-rating">
                                 <i class="fas fa-star"></i>
-                                <span>${movie.vote_average.toFixed(1)}</span>
+                                <span>${isReleased ? movie.vote_average.toFixed(1) : 'Prochainement'}</span>
                             </div>
-                            <button class="play-btn" data-id="${movie.id}" data-type="movie" data-title="${movie.title}"><i class="fas fa-play"></i></button>
-                            <button class="add-to-list-btn" data-id="${movie.id}"><i class="fas ${iconClass}"></i></button>
-                            <a href="movie-details.html?id=${movie.id}" class="more-info-btn" data-id="${movie.id}" data-type="movie"><i class="fas fa-info-circle"></i></a>
+                            ${playBtnHTML}
                         </div>
                     `;
                     container.appendChild(movieCard);
@@ -295,10 +301,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroBackground = hero.querySelector('.hero-background');
         const heroTitle = hero.querySelector('.hero-title');
         const heroDescription = hero.querySelector('.hero-description');
+        const heroRating = hero.querySelector('.hero-rating');
         const heroRatingSpan = hero.querySelector('.hero-rating span');
         const heroReleaseYear = hero.querySelector('.hero-release-year');
         const playBtn = hero.querySelector('.btn-play');
         const moreInfoBtn = hero.querySelector('.btn-more-info');
+
+        // Remove skeletons
+        hero.classList.remove('skeleton-loader');
+        heroTitle.classList.remove('skeleton-loader');
+        heroTitle.style.height = 'auto';
+        heroTitle.style.minWidth = '0';
+        
+        if (heroRating) {
+            heroRating.classList.remove('skeleton-loader');
+            heroRating.style.height = 'auto';
+            heroRating.style.width = 'auto';
+        }
+        
+        if (heroReleaseYear) {
+            heroReleaseYear.classList.remove('skeleton-loader');
+            heroReleaseYear.style.height = 'auto';
+            heroReleaseYear.style.width = 'auto';
+        }
+
+        if (heroDescription) {
+            heroDescription.classList.remove('skeleton-loader');
+            heroDescription.style.height = 'auto';
+        }
+
+        if (playBtn) playBtn.disabled = false;
+        if (moreInfoBtn) moreInfoBtn.disabled = false;
 
         heroBackground.style.backgroundImage = `url(https://image.tmdb.org/t/p/original/${movie.backdrop_path})`;
         heroTitle.textContent = movie.title;
@@ -318,31 +351,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!hero.querySelector('.btn-surprise')) {
             const surpriseBtn = document.createElement('button');
             surpriseBtn.className = 'btn btn-secondary btn-surprise';
-            surpriseBtn.innerHTML = '<i class="fas fa-random"></i> Surprise-moi !';
+            surpriseBtn.innerHTML = '<i class="fas fa-random"></i> Surprend moi !';
             surpriseBtn.style.marginLeft = '10px';
             surpriseBtn.addEventListener('click', surpriseMe);
             hero.querySelector('.hero-buttons').appendChild(surpriseBtn);
         }
-    }
-
-    function handleMyListClick(e) {
-        const target = e.target.closest('.add-to-list-btn');
-        if (!target) return;
-
-        const movieId = parseInt(target.dataset.id);
-        const icon = target.querySelector('i');
-
-        if (myList.includes(movieId)) {
-            myList = myList.filter(id => id !== movieId);
-            icon.classList.remove('fa-check');
-            icon.classList.add('fa-plus');
-        } else {
-            myList.push(movieId);
-            icon.classList.remove('fa-plus');
-            icon.classList.add('fa-check');
-        }
-
-        localStorage.setItem('myList', JSON.stringify(myList));
     }
 
     function handleMoreInfoClick(e) {
@@ -383,7 +396,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     document.addEventListener('click', handlePlayClick);
-    document.addEventListener('click', handleMyListClick);
     document.addEventListener('click', handleMoreInfoClick);
 
     window.addEventListener('scroll', () => {

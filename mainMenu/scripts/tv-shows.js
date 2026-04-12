@@ -33,16 +33,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     const showCard = document.createElement("div");
                     showCard.classList.add("movie-card"); // Reusing the same class
                     showCard.id = show.id;
+                    const isReleased = (show.vote_average || 0) > 0;
+                    const playBtnHTML = isReleased ? `<button class="play-btn" data-id="${show.id}" data-type="tv" data-title="${show.name}"><i class="fas fa-play"></i></button>` : '';
+
                     showCard.innerHTML = `
                         <img src="https://image.tmdb.org/t/p/w500/${show.poster_path}" alt="${show.name}">
+                        <a href="tv-series-details.html?id=${show.id}" class="poster-link"></a>
                         <div class="movie-card-overlay">
                             <h3>${show.name}</h3>
                             <div class="movie-card-rating">
                                 <i class="fas fa-star"></i>
-                                <span>${(show.vote_average || 0).toFixed(1)}</span>
+                                <span>${isReleased ? (show.vote_average || 0).toFixed(1) : 'Prochainement'}</span>
                             </div>
-                            <button class="play-btn" data-id="${show.id}" data-type="tv" data-title="${show.name}"><i class="fas fa-play"></i></button>
-                            <a href="tv-series-details.html?id=${show.id}" class="more-info-btn" data-id="${show.id}" data-type="tv"><i class="fas fa-info-circle"></i></a>
+                            ${playBtnHTML}
                         </div>
                     `;
                     container.appendChild(showCard);
@@ -56,22 +59,43 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroBackground = hero.querySelector('.hero-background');
         const heroTitle = hero.querySelector('.hero-title');
         const heroDescription = hero.querySelector('.hero-description');
-        const heroWenlyTitle = hero.querySelector('.hero-wenly-title');
-        const heroFilmIcon = hero.querySelector('.hero-film-icon');
+        const heroRating = hero.querySelector('.hero-rating');
         const heroRatingSpan = hero.querySelector('.hero-rating span');
         const heroReleaseYear = hero.querySelector('.hero-release-year');
+        const seeDetailsBtn = hero.querySelector('.btn-see-details');
+
+        // Remove skeletons
+        hero.classList.remove('skeleton-loader');
+        heroTitle.classList.remove('skeleton-loader');
+        heroTitle.style.height = 'auto';
+        heroTitle.style.minWidth = '0';
+        
+        if (heroRating) {
+            heroRating.classList.remove('skeleton-loader');
+            heroRating.style.height = 'auto';
+            heroRating.style.width = 'auto';
+        }
+        
+        if (heroReleaseYear) {
+            heroReleaseYear.classList.remove('skeleton-loader');
+            heroReleaseYear.style.height = 'auto';
+            heroReleaseYear.style.width = 'auto';
+        }
+
+        if (heroDescription) {
+            heroDescription.classList.remove('skeleton-loader');
+            heroDescription.style.height = 'auto';
+        }
+
+        if (seeDetailsBtn) seeDetailsBtn.removeAttribute('disabled');
 
         heroBackground.style.backgroundImage = `url(https://image.tmdb.org/t/p/original/${show.backdrop_path})`;
         heroTitle.textContent = show.name;
         heroDescription.textContent = show.overview;
         
-        if (heroWenlyTitle) heroWenlyTitle.textContent = "WENLY TV";
-        if (heroFilmIcon) heroFilmIcon.style.display = 'inline-block';
-
         if (heroRatingSpan) heroRatingSpan.textContent = (show.vote_average || 0).toFixed(1);
         if (heroReleaseYear) heroReleaseYear.textContent = new Date(show.first_air_date).getFullYear();
 
-        const seeDetailsBtn = hero.querySelector('.btn-see-details');
         if (seeDetailsBtn) {
             seeDetailsBtn.href = `tv-series-details.html?id=${show.id}`;
             seeDetailsBtn.classList.add('play-btn');
